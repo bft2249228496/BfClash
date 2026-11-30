@@ -105,6 +105,7 @@ class ProxiesSetting extends StatelessWidget {
     final appLocalizations = context.appLocalizations;
     return generateSection(
       title: appLocalizations.sort,
+      separated: false,
       items: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -308,6 +309,8 @@ class _ProviderOrderSetting extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Divider(height: 1),
+          const SizedBox(height: 12),
           Text(
             labels.isEmpty
                 ? l10n.proxyProviderSortEmpty

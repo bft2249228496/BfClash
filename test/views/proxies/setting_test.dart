@@ -6,6 +6,7 @@ import 'package:bfclash/providers/app.dart';
 import 'package:bfclash/providers/config.dart';
 import 'package:bfclash/state.dart';
 import 'package:bfclash/views/proxies/setting.dart';
+import 'package:bfclash/widgets/setting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,8 +52,19 @@ void main() {
     );
 
     expect(find.text('CCS洛杉矶'), findsNothing);
-    await tester.tap(find.text('Provider order'));
+    final divider = find.byType(Divider);
+    expect(divider, findsNothing);
+
+    final providerOption = find.text('Provider order');
+    await tester.tap(providerOption);
     await tester.pumpAndSettle();
+
+    final optionBounds = tester.getRect(
+      find.ancestor(of: providerOption, matching: find.byType(SettingInfoCard)),
+    );
+    final dividerBounds = tester.getRect(divider);
+    expect(dividerBounds.top - optionBounds.bottom, greaterThanOrEqualTo(12));
+    expect(dividerBounds.left, optionBounds.left);
     expect(find.text('CCS洛杉矶'), findsOneWidget);
     expect(find.text('CCS纽约'), findsOneWidget);
     expect(find.text('Absent'), findsNothing);
