@@ -1,6 +1,8 @@
 import 'package:bfclash/common/common.dart';
+import 'package:bfclash/common/proxy_provider_sort.dart';
 import 'package:bfclash/enum/enum.dart';
 import 'package:bfclash/providers/config.dart';
+import 'package:bfclash/providers/app.dart';
 import 'package:bfclash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,7 @@ class ProxiesSetting extends StatelessWidget {
       ProxiesSortType.none => Icons.sort,
       ProxiesSortType.delay => Icons.network_ping,
       ProxiesSortType.name => Icons.sort_by_alpha,
+      ProxiesSortType.provider => Icons.dns_outlined,
     };
   }
 
@@ -29,6 +32,7 @@ class ProxiesSetting extends StatelessWidget {
       ProxiesSortType.none => appLocalizations.defaultText,
       ProxiesSortType.delay => appLocalizations.delay,
       ProxiesSortType.name => appLocalizations.name,
+      ProxiesSortType.provider => appLocalizations.proxyProviderSort,
     };
   }
 
@@ -102,16 +106,16 @@ class ProxiesSetting extends StatelessWidget {
     return generateSection(
       title: appLocalizations.sort,
       items: [
-        SingleChildScrollView(
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          scrollDirection: Axis.horizontal,
           child: Consumer(
             builder: (_, ref, _) {
               final sortType = ref.watch(
                 proxiesStyleSettingProvider.select((state) => state.sortType),
               );
               return Wrap(
-                spacing: 16,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   for (final item in ProxiesSortType.values)
                     SettingInfoCard(
@@ -121,11 +125,9 @@ class ProxiesSetting extends StatelessWidget {
                       ),
                       isSelected: sortType == item,
                       onPressed: () {
-                        ref.read(proxiesStyleSettingProvider.notifier).update((
-                          state,
-                        ) {
-                          return state.copyWith(sortType: item);
-                        });
+                        ref
+                            .read(proxiesStyleSettingProvider.notifier)
+                            .update((state) => state.copyWith(sortType: item));
                       },
                     ),
                 ],
@@ -133,6 +135,7 @@ class ProxiesSetting extends StatelessWidget {
             },
           ),
         ),
+        const _ProviderOrderSetting(),
       ],
     );
   }
@@ -278,6 +281,82 @@ class ProxiesSetting extends StatelessWidget {
               children: [..._buildGroupStyleSetting(context)],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProviderOrderSetting extends ConsumerWidget {
+  const _ProviderOrderSetting();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(proxiesStyleSettingProvider);
+    if (style.sortType != ProxiesSortType.provider) {
+      return const SizedBox.shrink();
+    }
+
+    final groups = ref.watch(groupsProvider);
+    final present = proxyProviderLabels(groups);
+    final savedAndNew = {...style.providerOrder, ...present};
+    final labels = savedAndNew.where(present.contains).toList();
+    final l10n = context.appLocalizations;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            labels.isEmpty
+                ? l10n.proxyProviderSortEmpty
+                : l10n.proxyProviderSortHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          if (labels.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280),
+              child: ReorderableListView.builder(
+                primary: false,
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                itemCount: labels.length,
+                itemBuilder: (_, index) {
+                  final label = labels[index];
+                  return ListTile(
+                    key: ValueKey(label),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(label),
+                    trailing: ReorderableDragStartListener(
+                      index: index,
+                      child: const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Icon(Icons.drag_handle),
+                      ),
+                    ),
+                  );
+                },
+                onReorderItem: (oldIndex, newIndex) {
+                  labels.insert(newIndex, labels.removeAt(oldIndex));
+                  final reordered = labels.iterator;
+                  ref
+                      .read(proxiesStyleSettingProvider.notifier)
+                      .update(
+                        (state) => state.copyWith(
+                          providerOrder: [
+                            for (final label in savedAndNew)
+                              if (present.contains(label) &&
+                                  reordered.moveNext())
+                                reordered.current
+                              else
+                                label,
+                          ],
+                        ),
+                      );
+                },
+              ),
+            ),
         ],
       ),
     );

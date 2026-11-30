@@ -638,6 +638,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyProviderDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
       "检测到选中的代理集存在异常",
     ),
+    "proxyProviderSort": MessageLookupByLibrary.simpleMessage("服务商排序"),
+    "proxyProviderSortEmpty": MessageLookupByLibrary.simpleMessage(
+      "当前配置中未识别到服务商或 VPS。",
+    ),
+    "proxyProviderSortHint": MessageLookupByLibrary.simpleMessage(
+      "拖动服务商或 VPS 调整顺序，组内节点按延迟排列。",
+    ),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("代理集"),
     "proxyProvidersEmpty": MessageLookupByLibrary.simpleMessage("代理集为空"),
     "proxyProvidersNotEmpty": MessageLookupByLibrary.simpleMessage("代理集不能为空"),

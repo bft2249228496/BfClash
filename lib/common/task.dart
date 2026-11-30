@@ -78,6 +78,7 @@ Future<List<Group>> buildGroups(ComputeGroupsState state) async {
     delayMap: delayMap,
     selectedMap: selectedMap,
     defaultTestUrl: defaultTestUrl,
+    providerOrder: state.providerOrder,
   );
 }
 

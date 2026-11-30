@@ -338,6 +338,7 @@ abstract class ComputeGroupsState with _$ComputeGroupsState {
     required DelayMap delayMap,
     required Map<String, String> selectedMap,
     required String defaultTestUrl,
+    @Default([]) List<String> providerOrder,
   }) = _ComputeGroupsState;
 }
 

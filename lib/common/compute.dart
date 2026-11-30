@@ -2,12 +2,15 @@ import 'package:bfclash/common/common.dart';
 import 'package:bfclash/enum/enum.dart';
 import 'package:bfclash/models/models.dart';
 
+import 'proxy_provider_sort.dart';
+
 List<Group> computeSort({
   required List<Group> groups,
   required ProxiesSortType sortType,
   required DelayMap delayMap,
   required Map<String, String> selectedMap,
   required String defaultTestUrl,
+  List<String> providerOrder = const [],
 }) {
   List<Proxy> sortOfDelay({
     required List<Group> groups,
@@ -39,6 +42,10 @@ List<Group> computeSort({
     return List.of(proxies)..sort((a, b) => a.name.compareTo(b.name));
   }
 
+  final providerRank = sortType == ProxiesSortType.provider
+      ? {...providerOrder, ...proxyProviderLabels(groups)}
+      : const <String>{};
+
   return groups.map((group) {
     final proxies = group.all;
     final newProxies = switch (sortType) {
@@ -51,6 +58,11 @@ List<Group> computeSort({
         testUrl: group.testUrl.takeFirstValid([defaultTestUrl]),
       ),
       ProxiesSortType.name => sortOfName(proxies),
+      ProxiesSortType.provider => sortProxiesByProvider(
+        proxies,
+        providerRank,
+        delayMap[group.testUrl.takeFirstValid([defaultTestUrl])] ?? const {},
+      ),
     };
     return group.copyWith(all: newProxies);
   }).toList();

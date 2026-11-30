@@ -211,6 +211,85 @@ void main() {
     expect(proxies['Selector']['all'], ['Beta']);
   });
 
+  test(
+    'provider sort groups node prefixes and deployed provider metadata',
+    () async {
+      const members = [
+        'DIRECT',
+        '[CCS纽约] Timeout',
+        'Airport HK',
+        '[CCS洛杉矶] Fast',
+        'Other',
+        '[CCS纽约] Untested',
+        'Airport SG',
+        '[CCS纽约] Slow',
+        '【CCS纽约】Fast',
+        '[CCS纽约] Policy',
+      ];
+      final state = ComputeGroupsState(
+        proxiesData: ProxiesData(
+          all: const ['Main', 'Other Group', '[CCS纽约] Policy'],
+          proxies: {
+            'Main': {
+              'name': 'Main',
+              'type': 'Selector',
+              'testUrl': 'group-url',
+              'all': members,
+            },
+            'Other Group': {
+              'name': 'Other Group',
+              'type': 'Selector',
+              'all': ['Other', '[CCS洛杉矶] Fast', 'Airport HK'],
+            },
+            '[CCS纽约] Policy': {'name': '[CCS纽约] Policy', 'type': 'URLTest'},
+            'DIRECT': {'name': 'DIRECT', 'type': 'Direct'},
+            for (final name in members.skip(1).take(members.length - 2))
+              name: {
+                'name': name,
+                'type': 'AnyTLS',
+                if (name.startsWith('Airport') || name.startsWith('['))
+                  'provider-name': 'Airport',
+              },
+          },
+        ),
+        sortType: ProxiesSortType.provider,
+        providerOrder: const ['Absent', 'CCS纽约', 'Airport', 'CCS纽约'],
+        delayMap: const {
+          'group-url': {
+            '[CCS纽约] Timeout': -1,
+            '[CCS纽约] Slow': 200,
+            '【CCS纽约】Fast': 100,
+            'Airport HK': 120,
+            'Airport SG': 120,
+          },
+          'default-url': {'[CCS纽约] Slow': 10},
+        },
+        selectedMap: const {'Main': '[CCS纽约] Slow'},
+        defaultTestUrl: 'default-url',
+      );
+
+      final groups = await buildGroups(state);
+      expect(groups.first.all.map((proxy) => proxy.name), [
+        '【CCS纽约】Fast',
+        '[CCS纽约] Slow',
+        '[CCS纽约] Untested',
+        '[CCS纽约] Timeout',
+        'Airport HK',
+        'Airport SG',
+        '[CCS洛杉矶] Fast',
+        'DIRECT',
+        'Other',
+        '[CCS纽约] Policy',
+      ]);
+      expect(groups[1].all.map((proxy) => proxy.name), [
+        'Airport HK',
+        '[CCS洛杉矶] Fast',
+        'Other',
+      ]);
+      expect(state.proxiesData.proxies['Main']['all'], members);
+    },
+  );
+
   test('toGroupsTask returns empty data without proxies', () async {
     final groups = await toGroupsTask(
       const ComputeGroupsState(

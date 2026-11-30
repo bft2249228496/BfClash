@@ -76,9 +76,7 @@ class ProxiesAction extends _$ProxiesAction {
       commonPrint.log('updateGroups');
       ref.read(groupsProvider.notifier).value = await retry(
         task: () async {
-          final sortType = ref.read(
-            proxiesStyleSettingProvider.select((state) => state.sortType),
-          );
+          final style = ref.read(proxiesStyleSettingProvider);
           final delayMap = ref.read(delayDataSourceProvider);
           final testUrl = ref.read(
             appSettingProvider.select((state) => state.testUrl),
@@ -89,7 +87,8 @@ class ProxiesAction extends _$ProxiesAction {
           try {
             return await _core.getProxiesGroups(
               selectedMap: selectedMap,
-              sortType: sortType,
+              sortType: style.sortType,
+              providerOrder: style.providerOrder,
               delayMap: delayMap,
               defaultTestUrl: testUrl,
             );

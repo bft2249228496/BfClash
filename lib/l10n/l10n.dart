@@ -1375,6 +1375,36 @@ class AppLocalizations {
     return Intl.message('Sort', name: 'sort', desc: '', args: []);
   }
 
+  /// `Provider order`
+  String get proxyProviderSort {
+    return Intl.message(
+      'Provider order',
+      name: 'proxyProviderSort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drag providers or VPS entries to reorder them. Nodes in each group are sorted by latency.`
+  String get proxyProviderSortHint {
+    return Intl.message(
+      'Drag providers or VPS entries to reorder them. Nodes in each group are sorted by latency.',
+      name: 'proxyProviderSortHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No providers or VPS entries detected.`
+  String get proxyProviderSortEmpty {
+    return Intl.message(
+      'No providers or VPS entries detected.',
+      name: 'proxyProviderSortEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Columns`
   String get columns {
     return Intl.message('Columns', name: 'columns', desc: '', args: []);

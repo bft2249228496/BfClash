@@ -736,6 +736,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyProviderDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
       "選択したプロキシプロバイダーに異常が見つかりました",
     ),
+    "proxyProviderSort": MessageLookupByLibrary.simpleMessage("プロバイダー順"),
+    "proxyProviderSortEmpty": MessageLookupByLibrary.simpleMessage(
+      "プロバイダーまたは VPS が検出されませんでした。",
+    ),
+    "proxyProviderSortHint": MessageLookupByLibrary.simpleMessage(
+      "プロバイダーや VPS をドラッグして並べ替えます。グループ内は遅延順です。",
+    ),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("プロキシプロバイダー"),
     "proxyProvidersEmpty": MessageLookupByLibrary.simpleMessage(
       "プロキシプロバイダーが空です",

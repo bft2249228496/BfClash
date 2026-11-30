@@ -923,6 +923,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyProviderDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
       "Обнаружены отклонения в выбранных провайдерах прокси",
     ),
+    "proxyProviderSort": MessageLookupByLibrary.simpleMessage(
+      "Порядок провайдеров",
+    ),
+    "proxyProviderSortEmpty": MessageLookupByLibrary.simpleMessage(
+      "Провайдеры или VPS не найдены.",
+    ),
+    "proxyProviderSortHint": MessageLookupByLibrary.simpleMessage(
+      "Перетащите провайдеры или VPS. Узлы в каждой группе сортируются по задержке.",
+    ),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("Провайдеры прокси"),
     "proxyProvidersEmpty": MessageLookupByLibrary.simpleMessage(
       "Список провайдеров прокси пуст",

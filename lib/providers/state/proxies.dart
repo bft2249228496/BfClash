@@ -254,15 +254,19 @@ String proxyDesc(Ref ref, Proxy proxy) {
 }
 
 @riverpod
-({bool isProxies, int sortNum, ProxiesSortType sortType}) needUpdateGroups(
-  Ref ref,
-) {
+({bool isProxies, int sortNum, ProxiesSortType sortType, String providerOrder})
+needUpdateGroups(Ref ref) {
   final isProxies = ref.watch(
     currentPageLabelProvider.select((state) => state == PageLabel.proxies),
   );
   final sortNum = ref.watch(sortNumProvider);
-  final sortType = ref.watch(
-    proxiesStyleSettingProvider.select((state) => state.sortType),
+  final style = ref.watch(proxiesStyleSettingProvider);
+  return (
+    isProxies: isProxies,
+    sortNum: sortNum,
+    sortType: style.sortType,
+    providerOrder: style.sortType == ProxiesSortType.provider
+        ? style.providerOrder.join('\u0000')
+        : '',
   );
-  return (isProxies: isProxies, sortNum: sortNum, sortType: sortType);
 }

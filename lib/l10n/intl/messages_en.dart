@@ -893,6 +893,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyProviderDetectedAbnormal": MessageLookupByLibrary.simpleMessage(
       "The selected proxy providers are abnormal",
     ),
+    "proxyProviderSort": MessageLookupByLibrary.simpleMessage("Provider order"),
+    "proxyProviderSortEmpty": MessageLookupByLibrary.simpleMessage(
+      "No providers or VPS entries detected.",
+    ),
+    "proxyProviderSortHint": MessageLookupByLibrary.simpleMessage(
+      "Drag providers or VPS entries to reorder them. Nodes in each group are sorted by latency.",
+    ),
     "proxyProviders": MessageLookupByLibrary.simpleMessage("Proxy providers"),
     "proxyProvidersEmpty": MessageLookupByLibrary.simpleMessage(
       "Proxy providers are empty",
