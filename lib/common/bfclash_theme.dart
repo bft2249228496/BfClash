@@ -649,20 +649,10 @@ ColorScheme buildBfClashColorScheme({
 }) {
   final preset = bfclashThemePresetFor(color);
   if (preset == null) {
-    final seedScheme = ColorScheme.fromSeed(
+    return ColorScheme.fromSeed(
       seedColor: color,
       brightness: brightness,
       dynamicSchemeVariant: variant,
-    );
-    final customOnPrimary =
-        ThemeData.estimateBrightnessForColor(seedScheme.primary) ==
-            Brightness.light
-        ? const Color(0xFF0B0E11)
-        : Colors.white;
-    return seedScheme.copyWith(
-      onPrimary: customOnPrimary,
-      primaryContainer: seedScheme.primary,
-      onPrimaryContainer: customOnPrimary,
     );
   }
   final background = preset.background(brightness);
