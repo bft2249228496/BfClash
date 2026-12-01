@@ -278,6 +278,7 @@ class _NavigationBarDefaultsM3 extends NavigationBarThemeData {
   final BuildContext context;
   late final ColorScheme _colors = Theme.of(context).colorScheme;
   late final TextTheme _textTheme = Theme.of(context).textTheme;
+  late final bool _isTelemetry = BfClashAccent.of(context).isTelemetry;
 
   @override
   Color? get backgroundColor => _colors.surfaceContainer;
@@ -296,28 +297,34 @@ class _NavigationBarDefaultsM3 extends NavigationBarThemeData {
         color: states.contains(WidgetState.disabled)
             ? _colors.onSurfaceVariant.opacity38
             : states.contains(WidgetState.selected)
-            ? _colors.onSecondaryContainer
+            ? (_isTelemetry ? _colors.primary : _colors.onSecondaryContainer)
             : _colors.onSurfaceVariant,
       );
     });
   }
 
   @override
-  Color? get indicatorColor => _colors.secondaryContainer;
+  Color? get indicatorColor => _isTelemetry
+      ? _colors.primary.withValues(alpha: 0.14)
+      : _colors.secondaryContainer;
 
   @override
-  ShapeBorder? get indicatorShape => AppShape.full;
+  ShapeBorder? get indicatorShape =>
+      _isTelemetry ? AppShape.all(8) : AppShape.full;
 
   @override
   WidgetStateProperty<TextStyle?>? get labelTextStyle {
     return WidgetStateProperty.resolveWith((Set<WidgetState> states) {
       final TextStyle style = _textTheme.labelMedium!;
-      return style.apply(
+      return style.copyWith(
         overflow: TextOverflow.ellipsis,
+        fontWeight: _isTelemetry && states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : null,
         color: states.contains(WidgetState.disabled)
             ? _colors.onSurfaceVariant.opacity38
             : states.contains(WidgetState.selected)
-            ? _colors.onSurface
+            ? (_isTelemetry ? _colors.primary : _colors.onSurface)
             : _colors.onSurfaceVariant,
       );
     });

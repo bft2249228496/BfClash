@@ -26,123 +26,129 @@ class _QuickSwitchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveHeight = height ?? getWidgetHeight(1);
+    final expandedLayout = effectiveHeight >= 110;
     return SizedBox(
-      height: height ?? getWidgetHeight(1),
-      child: CommonCard(
-        radius: AppCorner.lg,
-        onPressed: () {
-          showSheet(
-            context: context,
-            builder: (_) {
-              return AdaptiveSheetScaffold(
-                body: generateListView(generateSection(items: items)),
-                title: label,
+      height: effectiveHeight,
+      child: Consumer(
+        builder: (context, ref, _) {
+          final isOn = ref.watch(selector);
+          final accent = BfClashAccent.of(context);
+          final colors = context.colorScheme;
+          return CommonCard(
+            radius: AppCorner.lg,
+            showTopStrip: true,
+            isSelected: accent.isTelemetry && isOn,
+            onPressed: () {
+              showSheet(
+                context: context,
+                builder: (_) {
+                  return AdaptiveSheetScaffold(
+                    body: generateListView(generateSection(items: items)),
+                    title: label,
+                  );
+                },
               );
             },
-          );
-        },
-        info: (height ?? getWidgetHeight(1)) >= 110
-            ? Info(label: label, iconData: iconData)
-            : null,
-        child: (height ?? getWidgetHeight(1)) >= 110
-            ? Container(
-                padding: baseInfoEdgeInsets.copyWith(
-                  top: 0,
-                  bottom: 12,
-                  right: 14,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            info: Info(label: label, iconData: iconData),
+            child: expandedLayout
+                ? Container(
+                    padding: baseInfoEdgeInsets.copyWith(
+                      top: 0,
+                      bottom: 12,
+                      right: 14,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Consumer(
-                            builder: (_, ref, _) {
-                              final value = ref.watch(selector);
-                              return Text(
-                                value
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                isOn
                                     ? context.appLocalizations.stateOn
                                     : context.appLocalizations.stateOff,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: context.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: value
-                                      ? context.colorScheme.onSurface
-                                      : context.colorScheme.onSurfaceVariant,
+                                  color: isOn
+                                      ? (accent.isTelemetry
+                                            ? (accent.statusGood ??
+                                                  colors.primary)
+                                            : colors.onSurface)
+                                      : colors.onSurfaceVariant,
                                 ),
-                              );
-                            },
-                          ),
-                        ),
-                        Consumer(
-                          builder: (_, ref, _) {
-                            return Switch(
+                              ),
+                            ),
+                            Switch(
                               materialTapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
-                              value: ref.watch(selector),
+                              value: isOn,
                               onChanged: (value) => onChanged(ref, value),
-                            );
-                          },
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Consumer(
-                      builder: (_, ref, _) {
-                        final value = ref.watch(selector);
-                        return Text(
-                          detail(context, ref, value),
+                        const SizedBox(height: 2),
+                        Text(
+                          detail(context, ref, isOn),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.textTheme.labelSmall?.copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
+                            color: colors.onSurfaceVariant,
+                            fontFeatures: accent.isTelemetry
+                                ? const [FontFeature.tabularFigures()]
+                                : null,
                           ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              )
-            : Container(
-                padding: baseInfoEdgeInsets.copyWith(
-                  top: 4,
-                  bottom: 8,
-                  right: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      flex: 1,
-                      child: TooltipText(
-                        text: Text(
-                          context.appLocalizations.options,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleSmall?.adjustSize(-2).toLight,
                         ),
-                      ),
+                      ],
                     ),
-                    Consumer(
-                      builder: (_, ref, _) {
-                        return Switch(
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          value: ref.watch(selector),
-                          onChanged: (value) => onChanged(ref, value),
-                        );
-                      },
+                  )
+                : Container(
+                    padding: baseInfoEdgeInsets.copyWith(
+                      top: 0,
+                      bottom: 6,
+                      right: 10,
                     ),
-                  ],
-                ),
-              ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            isOn
+                                ? context.appLocalizations.stateOn
+                                : context.appLocalizations.stateOff,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: isOn
+                                  ? (accent.statusGood ?? colors.primary)
+                                  : colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          height: 28,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Switch(
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              value: isOn,
+                              onChanged: (value) => onChanged(ref, value),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          );
+        },
       ),
     );
   }

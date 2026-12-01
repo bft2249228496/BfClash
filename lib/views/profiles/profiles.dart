@@ -442,7 +442,15 @@ class ProfileItem extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: ShapeDecoration(
                   color: context.colorScheme.primary.withValues(alpha: 0.10),
-                  shape: AppShape.sm,
+                  shape: BfClashAccent.of(context).isTelemetry
+                      ? AppShape.sm.copyWith(
+                          side: BorderSide(
+                            color: context.colorScheme.primary.withValues(
+                              alpha: 0.25,
+                            ),
+                          ),
+                        )
+                      : AppShape.sm,
                 ),
                 child: Icon(
                   profile.id == groupValue

@@ -7,6 +7,28 @@ import 'package:flutter/services.dart';
 import 'fade_box.dart';
 import 'text.dart';
 
+class TelemetryDotGridPainter extends CustomPainter {
+  const TelemetryDotGridPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final paint = Paint()..color = color;
+    const step = 11.0;
+    for (var x = step * 0.5; x < size.width; x += step) {
+      for (var y = step * 0.5; y < size.height; y += step) {
+        canvas.drawCircle(Offset(x, y), 0.95, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(TelemetryDotGridPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 class Info {
   final String label;
   final IconData? iconData;
@@ -47,18 +69,34 @@ class InfoHeader extends StatelessWidget {
                   builder: (context) {
                     final accent = BfClashAccent.of(context);
                     final enabled = accent.enabled;
+                    final colors = Theme.of(context).colorScheme;
                     final iconWidget = info.iconData != null
-                        ? Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Icon(
-                              info.iconData,
-                              color: enabled
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                            ),
-                          )
+                        ? (accent.isTelemetry && !enabled
+                              ? Container(
+                                  width: 22,
+                                  height: 22,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: colors.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Icon(
+                                    info.iconData,
+                                    size: 14,
+                                    color: colors.primary,
+                                  ),
+                                )
+                              : Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: Icon(
+                                    info.iconData,
+                                    color: enabled
+                                        ? colors.primary
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                ))
                         : const SizedBox.shrink();
                     final labelWidget = enabled
                         ? GradientText(
@@ -75,7 +113,13 @@ class InfoHeader extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
+                                  color: colors.onSurfaceVariant,
+                                  fontWeight: accent.isTelemetry
+                                      ? FontWeight.w600
+                                      : null,
+                                  letterSpacing: accent.isTelemetry
+                                      ? 0.25
+                                      : null,
                                 ),
                           );
                     return Expanded(
@@ -127,12 +171,14 @@ class CommonCard extends StatelessWidget {
     this.isError = false,
     this.enterActionsOnRight = false,
     this.skipTraversal = false,
+    this.showTopStrip = false,
     required this.child,
   }) : isSelected = isSelected ?? false;
 
   final bool enterAnimated;
   final bool enterActionsOnRight;
   final bool skipTraversal;
+  final bool showTopStrip;
   final bool isSelected;
   final bool isError;
   final void Function()? onPressed;
@@ -165,8 +211,16 @@ class CommonCard extends StatelessWidget {
             : colorScheme.error.opacity30,
       );
     }
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
     if (type == CommonCardType.filled) {
-      return BorderSide.none;
+      if (!isTelemetry) {
+        return BorderSide.none;
+      }
+      return BorderSide(
+        color: isSelected
+            ? colorScheme.primary
+            : colorScheme.outlineVariant.withValues(alpha: 0.75),
+      );
     }
     final hoverColor = isSelected
         ? colorScheme.primary.opacity80
@@ -179,7 +233,10 @@ class CommonCard extends StatelessWidget {
     return BorderSide(
       color: isSelected
           ? colorScheme.primary
+          : isTelemetry
+          ? colorScheme.outlineVariant
           : colorScheme.surfaceContainerHighest,
+      width: isSelected && isTelemetry ? 1.25 : 1.0,
     );
   }
 
@@ -310,7 +367,9 @@ class CommonCard extends StatelessWidget {
     }
 
     final topStripColor = BfClashAccent.of(context).topStripColor;
-    if (topStripColor != null && isSelected && type != CommonCardType.filled) {
+    if (topStripColor != null &&
+        (isSelected || showTopStrip) &&
+        type != CommonCardType.filled) {
       childWidget = Stack(
         children: [
           childWidget,
@@ -362,9 +421,28 @@ class CommonCard extends StatelessWidget {
             child: button,
           );
 
+    final decoratedCard =
+        Theme.brightnessOf(context) == Brightness.light &&
+            BfClashAccent.of(context).isTelemetry &&
+            type == CommonCardType.plain
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_effectiveRadius(context)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: card,
+          )
+        : card;
+
     return switch (enterAnimated) {
-      true => FadeScaleEnterBox(child: card),
-      false => card,
+      true => FadeScaleEnterBox(child: decoratedCard),
+      false => decoratedCard,
     };
   }
 }

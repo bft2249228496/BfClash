@@ -35,6 +35,7 @@ class OutboundMode extends ConsumerWidget {
             ),
             child: CommonCard(
               radius: AppCorner.lg,
+              showTopStrip: true,
               onPressed: () {},
               skipTraversal: true,
               info: Info(
@@ -103,7 +104,10 @@ class _ModeRadioList extends StatelessWidget {
                         Theme.of(context).brightness == Brightness.dark;
                     final isSelected = item == mode;
                     final accent = BfClashAccent.of(context);
-                    final textColor = isDark
+                    final colors = Theme.of(context).colorScheme;
+                    final textColor = accent.isTelemetry && isSelected
+                        ? colors.primary
+                        : isDark
                         ? (isSelected
                               ? Color.lerp(accent.softLabel, Colors.white, 0.35)
                               : accent.softLabel)
@@ -143,6 +147,7 @@ class OutboundModeV2 extends StatelessWidget {
       height: cardHeight,
       child: CommonCard(
         radius: AppCorner.lg,
+        showTopStrip: true,
         info: cardHeight >= 110
             ? Info(
                 label: context.appLocalizations.outboundMode,
@@ -158,13 +163,19 @@ class OutboundModeV2 extends StatelessWidget {
                 final mode = ref.watch(
                   patchClashConfigProvider.select((state) => state.mode),
                 );
+                final accent = BfClashAccent.of(context);
+                final colors = context.colorScheme;
+                final activeTextColor = accent.isTelemetry
+                    ? colors.onPrimary
+                    : (ThemeData.estimateBrightnessForColor(colors.primary) ==
+                              Brightness.dark
+                          ? Colors.white
+                          : const Color(0xFF10101A));
                 return DecoratedBox(
                   decoration: BoxDecoration(
-                    color: context.colorScheme.surfaceContainerLowest,
+                    color: colors.surfaceContainerLowest,
                     borderRadius: AppRadius.sm,
-                    border: Border.all(
-                      color: context.colorScheme.outlineVariant,
-                    ),
+                    border: Border.all(color: colors.outlineVariant),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
@@ -176,10 +187,15 @@ class OutboundModeV2 extends StatelessWidget {
                               selected: item == mode,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  gradient: item == mode
+                                  color: item == mode && accent.isTelemetry
+                                      ? colors.primary
+                                      : null,
+                                  gradient: item == mode && !accent.isTelemetry
                                       ? desktopAccentGradient(context)
                                       : null,
-                                  borderRadius: AppRadius.sm,
+                                  borderRadius: accent.isTelemetry
+                                      ? BorderRadius.circular(6)
+                                      : AppRadius.sm,
                                 ),
                                 child: TextButton(
                                   key: ValueKey('outbound-${item.name}'),
@@ -192,8 +208,8 @@ class OutboundModeV2 extends StatelessWidget {
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                     foregroundColor: item == mode
-                                        ? const Color(0xFF10101A)
-                                        : context.colorScheme.onSurfaceVariant,
+                                        ? activeTextColor
+                                        : colors.onSurfaceVariant,
                                     shape: AppShape.sm,
                                   ),
                                   onPressed: () => _handleChangeMode(item, ref),

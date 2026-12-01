@@ -244,13 +244,34 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                       itemBuilder: (context, index) {
                         final group = groups[index];
                         final selected = controller.index == index;
+                        final isTelemetry = BfClashAccent.of(
+                          context,
+                        ).isTelemetry;
                         return Material(
-                          color: selected
-                              ? context.colorScheme.primary.withValues(
-                                  alpha: 0.10,
+                          color: isTelemetry
+                              ? (selected
+                                    ? Color.alphaBlend(
+                                        context.colorScheme.primary.withValues(
+                                          alpha: 0.11,
+                                        ),
+                                        context.colorScheme.surfaceContainerLow,
+                                      )
+                                    : context.colorScheme.surfaceContainerLow)
+                              : (selected
+                                    ? context.colorScheme.primary.withValues(
+                                        alpha: 0.10,
+                                      )
+                                    : context.colorScheme.surfaceContainerLow),
+                          shape: isTelemetry
+                              ? AppShape.all(10).copyWith(
+                                  side: BorderSide(
+                                    color: selected
+                                        ? context.colorScheme.primary
+                                        : context.colorScheme.outlineVariant,
+                                    width: selected ? 1.25 : 1.0,
+                                  ),
                                 )
-                              : context.colorScheme.surfaceContainerLow,
-                          shape: AppShape.md,
+                              : AppShape.md,
                           clipBehavior: Clip.antiAlias,
                           child: ListTile(
                             key: ValueKey('desktop-proxy-group-${group.name}'),
@@ -279,10 +300,32 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                                 );
                               },
                             ),
-                            trailing: Text(
-                              '${group.all.length}',
-                              style: context.textTheme.labelSmall,
-                            ),
+                            trailing: isTelemetry
+                                ? Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context
+                                          .colorScheme
+                                          .surfaceContainerHigh,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      '${group.all.length}',
+                                      style: context.textTheme.labelSmall
+                                          ?.copyWith(
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                    ),
+                                  )
+                                : Text(
+                                    '${group.all.length}',
+                                    style: context.textTheme.labelSmall,
+                                  ),
                           ),
                         );
                       },
@@ -306,7 +349,8 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                 },
                 child: ValueListenableBuilder(
                   valueListenable: _hasMoreButtonNotifier,
-                  builder: (_, value, child) {
+                  builder: (context, value, child) {
+                    final isTelemetry = BfClashAccent.of(context).isTelemetry;
                     return Stack(
                       alignment: AlignmentDirectional.centerStart,
                       children: [
@@ -316,7 +360,37 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                             left: 16,
                             right: 16 + (value ? 16 : 0),
                           ),
-                          dividerColor: Colors.transparent,
+                          dividerColor: isTelemetry
+                              ? context.colorScheme.outlineVariant.withValues(
+                                  alpha: 0.5,
+                                )
+                              : Colors.transparent,
+                          indicatorSize: isTelemetry
+                              ? TabBarIndicatorSize.tab
+                              : null,
+                          indicatorPadding: isTelemetry
+                              ? const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                  vertical: 6,
+                                )
+                              : EdgeInsets.zero,
+                          indicator: isTelemetry
+                              ? BoxDecoration(
+                                  color: context.colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(7),
+                                )
+                              : null,
+                          labelColor: isTelemetry
+                              ? context.colorScheme.onPrimary
+                              : null,
+                          labelStyle: isTelemetry
+                              ? context.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                )
+                              : null,
+                          unselectedLabelColor: isTelemetry
+                              ? context.colorScheme.onSurfaceVariant
+                              : null,
                           isScrollable: true,
                           tabAlignment: TabAlignment.start,
                           tabs: [

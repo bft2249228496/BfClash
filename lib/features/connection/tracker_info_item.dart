@@ -86,7 +86,12 @@ class TrackerInfoItem extends ConsumerWidget {
         spacing: 4,
         children: [
           Icon(icon, size: 14, color: context.colorScheme.onSurfaceVariant),
-          Text(bytes.traffic.show, style: context.textTheme.bodySmall),
+          Text(
+            bytes.traffic.show,
+            style: context.textTheme.bodySmall?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     );

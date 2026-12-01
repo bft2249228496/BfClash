@@ -22,6 +22,7 @@ class TrafficUsage extends StatelessWidget {
       child: RepaintBoundary(
         child: CommonCard(
           radius: AppCorner.lg,
+          showTopStrip: true,
           info: Info(
             label: appLocalizations.trafficUsage,
             iconData: Icons.data_saver_off,
@@ -50,8 +51,13 @@ class _TrafficUsageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final upColor = globalState.theme.darken3PrimaryContainer;
-    final downColor = globalState.theme.darken2SecondaryContainer;
+    final accent = BfClashAccent.of(context);
+    final upColor = accent.isTelemetry
+        ? (accent.upTint ?? context.colorScheme.secondary)
+        : globalState.theme.darken3PrimaryContainer;
+    final downColor = accent.isTelemetry
+        ? (accent.downTint ?? context.colorScheme.primary)
+        : globalState.theme.darken2SecondaryContainer;
     return Padding(
       padding: baseInfoEdgeInsets.copyWith(top: 0),
       child: Column(
@@ -225,7 +231,12 @@ class _TrafficDataItem extends StatelessWidget {
                     }
                     return Text(
                       value.traffic.value,
-                      style: context.textTheme.bodySmall,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        fontWeight: accent.isTelemetry ? FontWeight.w700 : null,
+                        fontFeatures: accent.isTelemetry
+                            ? const [FontFeature.tabularFigures()]
+                            : null,
+                      ),
                       maxLines: 1,
                     );
                   },

@@ -70,6 +70,7 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
       height: widget.height ?? getWidgetHeight(1),
       child: CommonCard(
         radius: AppCorner.lg,
+        showTopStrip: true,
         onPressed: () {
           ref.read(networkDetectionProvider.notifier).startCheck();
         },
@@ -180,8 +181,23 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                             return TooltipText(
                               text: Text(
                                 displayIp,
-                                style: context.textTheme.bodyMedium?.toLight
-                                    .adjustSize(1),
+                                style:
+                                    (accent.isTelemetry
+                                            ? context.textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                    color: context
+                                                        .colorScheme
+                                                        .onSurface,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontFeatures: const [
+                                                      FontFeature.tabularFigures(),
+                                                    ],
+                                                  )
+                                            : context
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.toLight)
+                                        ?.adjustSize(1),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

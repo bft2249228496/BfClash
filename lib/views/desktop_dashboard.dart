@@ -89,19 +89,38 @@ class DesktopDashboardView extends ConsumerWidget {
                   ],
                   if (tiles) ...[
                     const SizedBox(height: gutter),
-                    const _DesktopControlStrip(
-                      children: [
-                        Expanded(child: OutboundModeV2(height: tileHeight)),
-                        VerticalDivider(width: 1, indent: 16, endIndent: 16),
-                        Expanded(child: SystemProxyButton(height: tileHeight)),
-                        VerticalDivider(width: 1, indent: 16, endIndent: 16),
-                        Expanded(child: TUNButton(height: tileHeight)),
-                        VerticalDivider(width: 1, indent: 16, endIndent: 16),
-                        Expanded(child: NetworkDetection(height: tileHeight)),
-                        VerticalDivider(width: 1, indent: 16, endIndent: 16),
-                        Expanded(child: IntranetIP(height: tileHeight)),
-                      ],
-                    ),
+                    if (BfClashAccent.of(context).isTelemetry)
+                      const Row(
+                        children: [
+                          Expanded(child: OutboundModeV2(height: tileHeight)),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: SystemProxyButton(height: tileHeight),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(child: TUNButton(height: tileHeight)),
+                          SizedBox(width: 12),
+                          Expanded(child: NetworkDetection(height: tileHeight)),
+                          SizedBox(width: 12),
+                          Expanded(child: IntranetIP(height: tileHeight)),
+                        ],
+                      )
+                    else
+                      const _DesktopControlStrip(
+                        children: [
+                          Expanded(child: OutboundModeV2(height: tileHeight)),
+                          VerticalDivider(width: 1, indent: 16, endIndent: 16),
+                          Expanded(
+                            child: SystemProxyButton(height: tileHeight),
+                          ),
+                          VerticalDivider(width: 1, indent: 16, endIndent: 16),
+                          Expanded(child: TUNButton(height: tileHeight)),
+                          VerticalDivider(width: 1, indent: 16, endIndent: 16),
+                          Expanded(child: NetworkDetection(height: tileHeight)),
+                          VerticalDivider(width: 1, indent: 16, endIndent: 16),
+                          Expanded(child: IntranetIP(height: tileHeight)),
+                        ],
+                      ),
                     const SizedBox(height: gutter),
                     // 流量统计与工具等高：stretch 使两卡底边始终对齐。
                     IntrinsicHeight(
@@ -197,6 +216,7 @@ class _DesktopHeader extends ConsumerWidget {
             ],
           ),
         );
+        final isTelemetry = BfClashAccent.of(context).isTelemetry;
         final refreshButton = OutlinedButton.icon(
           onPressed: () =>
               ref.read(networkDetectionProvider.notifier).startCheck(),
@@ -205,6 +225,7 @@ class _DesktopHeader extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             side: BorderSide(color: context.colorScheme.outlineVariant),
             foregroundColor: context.colorScheme.onSurface,
+            shape: isTelemetry ? AppShape.all(8) : null,
           ),
           icon: const Icon(Icons.refresh_rounded, size: 18),
           label: Text(labels.refresh),
@@ -222,6 +243,7 @@ class _DesktopHeader extends ConsumerWidget {
           style: FilledButton.styleFrom(
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: isTelemetry ? AppShape.all(8) : null,
           ),
           icon: const Icon(Icons.system_update_alt_rounded, size: 18),
           label: Text(labels.checkUpdate),
@@ -274,6 +296,8 @@ class _DesktopStatusCapsule extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final labels = context.appLocalizations;
     final colors = context.colorScheme;
+    final accent = BfClashAccent.of(context);
+    final isTelemetry = accent.isTelemetry;
     final status = ref.watch(coreStatusProvider);
     final running = ref.watch(isStartProvider);
 
@@ -287,7 +311,7 @@ class _DesktopStatusCapsule extends ConsumerWidget {
       tone = colors.onSurfaceVariant;
     } else if (status == CoreStatus.connected) {
       label = labels.proxyRunning;
-      tone = _online;
+      tone = accent.statusGood ?? _online;
     } else {
       label = labels.disconnected;
       tone = _warning;
@@ -295,7 +319,6 @@ class _DesktopStatusCapsule extends ConsumerWidget {
 
     final traffic = ref.watch(trafficsProvider).list.lastOrNull;
     final active = running && status == CoreStatus.connected;
-    final accent = BfClashAccent.of(context);
     final downTint = accent.downTint ?? kDashboardDownTint;
     final upTint = accent.upTint ?? kDashboardUpTint;
 
@@ -304,7 +327,7 @@ class _DesktopStatusCapsule extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(isTelemetry ? 8 : 20),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
@@ -398,11 +421,251 @@ class _DesktopConnectionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final labels = context.appLocalizations;
     final colors = context.colorScheme;
+    final accent = BfClashAccent.of(context);
     final active = connected && running;
     final runtime = ref.watch(runTimeProvider);
     final connecting = ref.watch(coreStatusProvider) == CoreStatus.connecting;
     final mode = ref.watch(patchClashConfigProvider.select((s) => s.mode));
     final port = ref.watch(patchClashConfigProvider.select((s) => s.mixedPort));
+    if (accent.isTelemetry) {
+      final statusTone = connecting
+          ? const Color(0xFFFBBF24)
+          : active
+          ? (accent.statusGood ?? const Color(0xFF10B981))
+          : colors.onSurfaceVariant;
+      final statusText = connecting
+          ? 'TUNNEL · SYNC'
+          : active
+          ? 'TUNNEL · ACTIVE'
+          : 'TUNNEL · IDLE';
+      final dotColor = colors.onSurfaceVariant.withValues(
+        alpha: Theme.brightnessOf(context) == Brightness.dark ? 0.13 : 0.15,
+      );
+      return SizedBox(
+        height: 380,
+        child: CommonCard(
+          showTopStrip: true,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: TelemetryDotGridPainter(color: dotColor),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusTone.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: statusTone.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: statusTone,
+                                  shape: BoxShape.circle,
+                                  boxShadow: active || connecting
+                                      ? [
+                                          BoxShadow(
+                                            color: statusTone.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            blurRadius: 6,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(width: 7),
+                              Text(
+                                statusText,
+                                style: context.textTheme.labelSmall?.copyWith(
+                                  color: statusTone,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        const CoreStatusButton(),
+                      ],
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: active
+                                      ? [
+                                          BoxShadow(
+                                            color: colors.primary.withValues(
+                                              alpha: 0.28,
+                                            ),
+                                            blurRadius: 18,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: IconButton.filled(
+                                  tooltip: running ? labels.stop : labels.start,
+                                  onPressed: connecting
+                                      ? null
+                                      : () => ref
+                                            .read(commonActionProvider.notifier)
+                                            .toggleRunning(),
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size.square(76),
+                                    backgroundColor: active
+                                        ? colors.primary
+                                        : colors.surfaceContainerHigh,
+                                    foregroundColor: active
+                                        ? colors.onPrimary
+                                        : colors.primary,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                      side: active
+                                          ? BorderSide.none
+                                          : BorderSide(
+                                              color: colors.outlineVariant,
+                                              width: 1.5,
+                                            ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.power_settings_new_rounded,
+                                    size: 34,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                runtime == null
+                                    ? '00:00:00'
+                                    : getTimeText(runtime),
+                                style: context.textTheme.headlineSmall
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.6,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                connecting
+                                    ? labels.connecting
+                                    : active
+                                    ? labels.connected
+                                    : labels.proxyStopped,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  color: statusTone,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHigh.withValues(
+                          alpha: 0.7,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: colors.outlineVariant),
+                      ),
+                      child: active
+                          ? const _DesktopCurrentNodeRow()
+                          : Text(
+                              labels.start,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 12),
+                    Divider(
+                      height: 1,
+                      color: colors.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ConsoleStat(
+                            label: labels.runtimeLabel,
+                            value: runtime == null ? '—' : getTimeText(runtime),
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 24,
+                          color: colors.outlineVariant.withValues(alpha: 0.6),
+                        ),
+                        Expanded(
+                          child: _ConsoleStat(
+                            label: labels.outboundMode,
+                            value: mode.label,
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 24,
+                          color: colors.outlineVariant.withValues(alpha: 0.6),
+                        ),
+                        Expanded(
+                          child: _ConsoleStat(
+                            label: labels.portLabel,
+                            value: ':$port',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return SizedBox(
       height: 380,
       child: DecoratedBox(
@@ -630,19 +893,55 @@ class _DesktopQuickAccessPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
 
     return CommonCard(
+      showTopStrip: true,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              appLocalizations.tools,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+            if (isTelemetry)
+              Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: context.colorScheme.primary.withValues(
+                        alpha: 0.12,
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Icon(
+                      Icons.build_circle_outlined,
+                      size: 14,
+                      color: context.colorScheme.primary,
+                    ),
+                  ),
+                  Flexible(
+                    child: Text(
+                      appLocalizations.tools,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.25,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(
+                appLocalizations.tools,
+                style: context.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -753,7 +1052,15 @@ class _QuickTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
     return ActionChip(
+      shape: isTelemetry ? AppShape.all(8) : null,
+      backgroundColor: isTelemetry
+          ? context.colorScheme.surfaceContainerHigh
+          : null,
+      side: isTelemetry
+          ? BorderSide(color: context.colorScheme.outlineVariant)
+          : null,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       onPressed: onPressed,
       label: SizedBox(

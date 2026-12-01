@@ -70,6 +70,8 @@ void main() {
       variant: DynamicSchemeVariant.content,
     );
     expect(carbonDark.primary, const Color(0xFF10B981));
+    expect(carbonDark.primaryContainer, carbonDark.primary);
+    expect(carbonDark.onPrimaryContainer, carbonDark.onPrimary);
     expect(carbonDark.surface, const Color(0xFF0B0E11));
     expect(carbonDark.surfaceContainerLow, const Color(0xFF12171D));
 
@@ -79,6 +81,8 @@ void main() {
       variant: DynamicSchemeVariant.content,
     );
     expect(amberDark.primary, const Color(0xFFF59E0B));
+    expect(amberDark.primaryContainer, amberDark.primary);
+    expect(amberDark.onPrimaryContainer, amberDark.onPrimary);
     expect(amberDark.surface, const Color(0xFF14110E));
     expect(amberDark.surfaceContainerLow, const Color(0xFF1F1A15));
 
@@ -88,8 +92,22 @@ void main() {
       variant: DynamicSchemeVariant.content,
     );
     expect(glacierLight.primary, const Color(0xFF0E7490));
+    expect(glacierLight.primaryContainer, glacierLight.primary);
+    expect(glacierLight.onPrimaryContainer, glacierLight.onPrimary);
     expect(glacierLight.surface, const Color(0xFFD8E3EE));
     expect(glacierLight.surfaceContainerLow, const Color(0xFFFFFFFF));
+
+    final carbonDarkAccent = buildBfClashAccent(
+      color: const Color(bfclashCarbonColor),
+      brightness: Brightness.dark,
+    );
+    expect(carbonDarkAccent.statusGood, const Color(0xFF10B981));
+
+    final amberDarkAccent = buildBfClashAccent(
+      color: const Color(bfclashAmberColor),
+      brightness: Brightness.dark,
+    );
+    expect(amberDarkAccent.statusGood, const Color(0xFF84CC16));
 
     final glacierDarkAccent = buildBfClashAccent(
       color: const Color(bfclashGlacierColor),
@@ -97,6 +115,7 @@ void main() {
     );
     expect(glacierDarkAccent.isTelemetry, isTrue);
     expect(glacierDarkAccent.preservePresetSurfaces, isTrue);
+    expect(glacierDarkAccent.statusGood, const Color(0xFF10B981));
 
     final glacierLightAccent = buildBfClashAccent(
       color: const Color(bfclashGlacierColor),
@@ -108,5 +127,6 @@ void main() {
     expect(glacierLightAccent.downTint, const Color(0xFF0284C7));
     expect(glacierLightAccent.upTint, const Color(0xFF4F46E5));
     expect(glacierLightAccent.topStripColor, const Color(0xFF0E7490));
+    expect(glacierLightAccent.statusGood, const Color(0xFF059669));
   });
 }

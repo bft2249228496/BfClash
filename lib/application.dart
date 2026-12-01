@@ -186,17 +186,19 @@ class ApplicationState extends ConsumerState<Application> {
           supportedLocales: AppLocalizations.delegate.supportedLocales,
           themeMode: themeProps.themeMode,
           theme: _platformTheme(
-            ThemeData(
-              useMaterial3: true,
-              pageTransitionsTheme: _pageTransitionsTheme,
-              colorScheme: _getAppColorScheme(brightness: Brightness.light),
-              extensions: [
-                buildBfClashAccent(
-                  color: accentSeed,
-                  brightness: Brightness.light,
-                ),
-              ],
-            ).withAppShapes,
+            applyBfClashComponentPolish(
+              ThemeData(
+                useMaterial3: true,
+                pageTransitionsTheme: _pageTransitionsTheme,
+                colorScheme: _getAppColorScheme(brightness: Brightness.light),
+                extensions: [
+                  buildBfClashAccent(
+                    color: accentSeed,
+                    brightness: Brightness.light,
+                  ),
+                ],
+              ).withAppShapes,
+            ),
           ),
           darkTheme: () {
             final colorScheme = _getAppColorScheme(
@@ -219,20 +221,22 @@ class ApplicationState extends ConsumerState<Application> {
               base: baseTheme.textTheme,
             );
             return _platformTheme(
-              baseTheme
-                  .copyWith(
-                    textTheme: customTextTheme,
-                    listTileTheme: baseTheme.listTileTheme.copyWith(
-                      titleTextStyle: customTextTheme.bodyLarge?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
+              applyBfClashComponentPolish(
+                baseTheme
+                    .copyWith(
+                      textTheme: customTextTheme,
+                      listTileTheme: baseTheme.listTileTheme.copyWith(
+                        titleTextStyle: customTextTheme.bodyLarge?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        subtitleTextStyle: customTextTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                      subtitleTextStyle: customTextTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  )
-                  .withAppShapes,
+                    )
+                    .withAppShapes,
+              ),
             );
           }(),
           home: child!,

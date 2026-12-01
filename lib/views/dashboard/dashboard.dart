@@ -232,7 +232,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                         <= _maxGridBreakpoint => _mediumCrossAxisCount,
                         _ => _maxCrossAxisCount,
                       };
-                      return isEdit
+                      final grid = isEdit
                           ? BackLayerScope(
                               onBack: _handleExitEdit,
                               child: SuperGrid(
@@ -252,6 +252,20 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                               mainAxisSpacing: spacing,
                               children: children,
                             );
+                      if (!isEdit &&
+                          children.isNotEmpty &&
+                          BfClashAccent.of(context).isTelemetry) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const _MobileTelemetryHeroCard(),
+                            SizedBox(height: spacing),
+                            grid,
+                          ],
+                        );
+                      }
+                      return grid;
                     },
                   ),
                 ),
@@ -354,6 +368,254 @@ class _AddedContainerState extends State<_AddedContainer> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MobileTelemetryHeroCard extends ConsumerWidget {
+  const _MobileTelemetryHeroCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final labels = context.appLocalizations;
+    final colors = context.colorScheme;
+    final accent = BfClashAccent.of(context);
+    final running = ref.watch(isStartProvider);
+    final status = ref.watch(coreStatusProvider);
+    final active = running && status == CoreStatus.connected;
+    final connecting = status == CoreStatus.connecting;
+    final runtime = ref.watch(runTimeProvider);
+    final groups = ref.watch(currentGroupsStateProvider).value;
+    String? node;
+    for (final group in groups) {
+      if (group.type == GroupType.Selector) {
+        node = group.now;
+        break;
+      }
+    }
+    final hasNode = node != null && node.isNotEmpty;
+    final delay = hasNode ? ref.watch(delayProvider(proxyName: node)) : null;
+    final statusTone = connecting
+        ? const Color(0xFFFBBF24)
+        : active
+        ? (accent.statusGood ?? const Color(0xFF10B981))
+        : colors.onSurfaceVariant;
+    final statusText = connecting
+        ? 'TUNNEL · SYNC'
+        : active
+        ? 'TUNNEL · ACTIVE'
+        : 'TUNNEL · IDLE';
+    final dotColor = colors.onSurfaceVariant.withValues(
+      alpha: Theme.brightnessOf(context) == Brightness.dark ? 0.13 : 0.15,
+    );
+    final delayColor = delay != null
+        ? getDelayColor(delay, Theme.of(context).brightness)
+        : colors.onSurfaceVariant;
+
+    return CommonCard(
+      showTopStrip: true,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: TelemetryDotGridPainter(color: dotColor),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: statusTone,
+                                  shape: BoxShape.circle,
+                                  boxShadow: active || connecting
+                                      ? [
+                                          BoxShadow(
+                                            color: statusTone.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            blurRadius: 6,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  statusText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    color: statusTone,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            runtime == null ? '00:00:00' : getTimeText(runtime),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    active
+                        ? FilledButton.icon(
+                            onPressed: connecting
+                                ? null
+                                : () => ref
+                                      .read(commonActionProvider.notifier)
+                                      .toggleRunning(),
+                            style: FilledButton.styleFrom(
+                              shape: AppShape.all(8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.power_settings_new_rounded,
+                              size: 16,
+                            ),
+                            label: Text(labels.connected),
+                          )
+                        : OutlinedButton.icon(
+                            onPressed: connecting
+                                ? null
+                                : () => ref
+                                      .read(commonActionProvider.notifier)
+                                      .toggleRunning(),
+                            style: OutlinedButton.styleFrom(
+                              shape: AppShape.all(8),
+                              side: BorderSide(color: colors.outlineVariant),
+                              foregroundColor: colors.onSurface,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.power_settings_new_rounded,
+                              size: 16,
+                            ),
+                            label: Text(labels.start),
+                          ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Divider(
+                    height: 1,
+                    color: colors.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+                InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => ref
+                      .read(currentPageLabelProvider.notifier)
+                      .toPage(PageLabel.proxies),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: colors.outlineVariant.withValues(
+                                alpha: 0.75,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'EXIT',
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            node != null && node.isNotEmpty
+                                ? node
+                                : labels.proxies,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (delay != null && delay > 0) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: delayColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: delayColor.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              '$delay ms',
+                              style: context.textTheme.labelSmall?.copyWith(
+                                color: delayColor,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

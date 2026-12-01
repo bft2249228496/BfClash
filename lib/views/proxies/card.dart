@@ -152,14 +152,47 @@ class ProxyCard extends ConsumerWidget {
             final selectedProxyName = ref.watch(
               selectedProxyNameProvider(groupName),
             );
-            return CommonCard(
+            final selected = selectedProxyName == proxy.name;
+            final accent = BfClashAccent.of(context);
+            final card = CommonCard(
               radius: AppCorner.lg,
               key: key,
               onPressed: () {
                 _changeProxy(ref);
               },
-              isSelected: selectedProxyName == proxy.name,
+              isSelected: selected,
               child: child!,
+            );
+            if (!selected ||
+                !accent.isTelemetry ||
+                groupType.isComputedSelected) {
+              return card;
+            }
+            final dotColor = accent.statusGood ?? context.colorScheme.primary;
+            return Stack(
+              children: [
+                card,
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: dotColor,
+                        boxShadow: [
+                          BoxShadow(
+                            color: dotColor.withValues(alpha: 0.55),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           },
           child: Container(
@@ -177,7 +210,15 @@ class ProxyCard extends ConsumerWidget {
                     child: _ProxyDesc(proxy: proxy),
                   ),
                   const SizedBox(height: 6),
-                  delayText,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(flex: 1, child: _ProxyTypeTag(type: proxy.type)),
+                      const SizedBox(width: 6),
+                      Flexible(flex: 0, child: delayText),
+                    ],
+                  ),
                 ] else
                   SizedBox(
                     height: measure.bodySmallHeight < 26.0
@@ -266,7 +307,7 @@ class _ProxyTypeTag extends StatelessWidget {
     final colors = context.colorScheme;
     final label = TooltipText(
       text: Text(
-        type,
+        isTelemetry ? type.toUpperCase() : type,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style:
@@ -276,6 +317,7 @@ class _ProxyTypeTag extends StatelessWidget {
                 ?.copyWith(
                   overflow: TextOverflow.ellipsis,
                   fontWeight: isTelemetry ? FontWeight.w600 : null,
+                  letterSpacing: isTelemetry ? 0.3 : null,
                   color: colors.onSurfaceVariant.opacity80,
                 ),
       ),

@@ -74,6 +74,7 @@ class _MemoryInfoState extends ConsumerState<MemoryInfo>
       child: RepaintBoundary(
         child: CommonCard(
           radius: AppCorner.lg,
+          showTopStrip: true,
           info: Info(
             iconData: Icons.memory,
             label: appLocalizations.memoryInfo,
@@ -124,14 +125,35 @@ class _MemoryInfoState extends ConsumerState<MemoryInfo>
                         children: [
                           Text(
                             traffic.value,
-                            style: context.textTheme.bodyMedium?.toLight
-                                .adjustSize(1),
+                            style:
+                                (accent.isTelemetry
+                                        ? context.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: context
+                                                    .colorScheme
+                                                    .onSurface,
+                                                fontWeight: FontWeight.w700,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              )
+                                        : context.textTheme.bodyMedium?.toLight)
+                                    ?.adjustSize(1),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             traffic.unit,
-                            style: context.textTheme.bodyMedium?.toLight
-                                .adjustSize(1),
+                            style:
+                                (accent.isTelemetry
+                                        ? context.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: context
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                fontWeight: FontWeight.w600,
+                                              )
+                                        : context.textTheme.bodyMedium?.toLight)
+                                    ?.adjustSize(1),
                           ),
                         ],
                       );

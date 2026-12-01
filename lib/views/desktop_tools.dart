@@ -237,8 +237,10 @@ class _ToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
     return CommonCard(
       radius: AppCorner.lg,
+      showTopStrip: prominent,
       onPressed: onTap,
       child: Padding(
         padding: EdgeInsets.all(compact ? 18 : 24),
@@ -246,14 +248,26 @@ class _ToolCard extends StatelessWidget {
           children: [
             Container(
               padding: EdgeInsets.all(compact ? 10 : 14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: desktopAccentGradient(context).colors
-                      .map((color) => color.withValues(alpha: 0.14))
-                      .toList(),
-                ),
-                borderRadius: AppRadius.md,
-              ),
+              decoration: isTelemetry
+                  ? BoxDecoration(
+                      color: context.colorScheme.primary.withValues(
+                        alpha: 0.12,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: context.colorScheme.primary.withValues(
+                          alpha: 0.25,
+                        ),
+                      ),
+                    )
+                  : BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: desktopAccentGradient(context).colors
+                            .map((color) => color.withValues(alpha: 0.14))
+                            .toList(),
+                      ),
+                      borderRadius: AppRadius.md,
+                    ),
               child: Icon(
                 icon,
                 size: compact ? 22 : 30,

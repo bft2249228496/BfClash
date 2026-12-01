@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'shape.dart';
+
 const bfclashCarbonColor = 0xFF10B981;
 const bfclashAmberColor = 0xFFD97706;
 const bfclashGlacierColor = 0xFF0E7490;
@@ -82,6 +84,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     this.topStripColor,
     this.sidebarBackground,
     this.darkContrastSidebar = false,
+    this.statusGood,
   });
 
   const BfClashAccent.fallback()
@@ -94,7 +97,8 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       upTint = null,
       topStripColor = null,
       sidebarBackground = null,
-      darkContrastSidebar = false;
+      darkContrastSidebar = false,
+      statusGood = null;
 
   /// 标题、主数值使用的三色极光渐变；null 表示该主题不启用渐变文字。
   final List<Color>? aurora;
@@ -112,6 +116,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
   final Color? topStripColor;
   final Color? sidebarBackground;
   final bool darkContrastSidebar;
+  final Color? statusGood;
 
   bool get enabled => aurora != null;
 
@@ -137,6 +142,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     Color? topStripColor,
     Color? sidebarBackground,
     bool? darkContrastSidebar,
+    Color? statusGood,
   }) {
     return BfClashAccent(
       aurora: aurora ?? this.aurora,
@@ -150,6 +156,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       topStripColor: topStripColor ?? this.topStripColor,
       sidebarBackground: sidebarBackground ?? this.sidebarBackground,
       darkContrastSidebar: darkContrastSidebar ?? this.darkContrastSidebar,
+      statusGood: statusGood ?? this.statusGood,
     );
   }
 
@@ -175,6 +182,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       darkContrastSidebar: t < 0.5
           ? darkContrastSidebar
           : other.darkContrastSidebar,
+      statusGood: Color.lerp(statusGood, other.statusGood, t),
     );
   }
 }
@@ -202,6 +210,8 @@ class BfClashThemePreset {
     this.upTintLight,
     this.topStripDark,
     this.topStripLight,
+    this.statusGoodDark,
+    this.statusGoodLight,
     this.aurora,
     this.accent,
     this.textPrimaryDark = const Color(0xFFEDE9FE),
@@ -233,6 +243,8 @@ class BfClashThemePreset {
   final Color? upTintLight;
   final Color? topStripDark;
   final Color? topStripLight;
+  final Color? statusGoodDark;
+  final Color? statusGoodLight;
 
   /// 标题三色极光渐变；null 表示该主题不启用渐变装饰。
   final List<Color>? aurora;
@@ -287,6 +299,8 @@ const bfclashThemePresets = <BfClashThemePreset>[
     upTintDark: Color(0xFF94A3B8),
     downTintLight: Color(0xFF0891B2),
     upTintLight: Color(0xFF64748B),
+    statusGoodDark: Color(0xFF10B981),
+    statusGoodLight: Color(0xFF059669),
     textPrimaryDark: Color(0xFFF1F5F9),
     textSecondaryDark: Color(0xFF8A99AD),
     textTertiaryDark: Color(0xFF64748B),
@@ -325,6 +339,8 @@ const bfclashThemePresets = <BfClashThemePreset>[
     upTintDark: Color(0xFFFB923C),
     downTintLight: Color(0xFF0F766E),
     upTintLight: Color(0xFFB45309),
+    statusGoodDark: Color(0xFF84CC16),
+    statusGoodLight: Color(0xFF0F766E),
     textPrimaryDark: Color(0xFFFAF4E8),
     textSecondaryDark: Color(0xFFB8A68E),
     textTertiaryDark: Color(0xFF8C7B65),
@@ -366,6 +382,8 @@ const bfclashThemePresets = <BfClashThemePreset>[
     upTintLight: Color(0xFF4F46E5),
     topStripDark: Color(0xFF06B6D4),
     topStripLight: Color(0xFF0E7490),
+    statusGoodDark: Color(0xFF10B981),
+    statusGoodLight: Color(0xFF059669),
     textPrimaryDark: Color(0xFFE6F4FE),
     textSecondaryDark: Color(0xFF8BB0CE),
     textTertiaryDark: Color(0xFF6488A8),
@@ -599,6 +617,8 @@ ColorScheme buildBfClashColorScheme({
   ).copyWith(
     primary: primary,
     onPrimary: onPrimary,
+    primaryContainer: preset.isTelemetry ? primary : null,
+    onPrimaryContainer: preset.isTelemetry ? onPrimary : null,
     surface: background,
     surfaceContainerLowest: background,
     surfaceContainerLow: lightTint != null
@@ -691,6 +711,7 @@ BfClashAccent buildBfClashAccent({
       topStripColor: preset.topStripLight,
       sidebarBackground: preset.lightTint?.sidebarBackground,
       darkContrastSidebar: preset.lightTint?.darkContrastSidebar ?? false,
+      statusGood: preset.statusGoodLight,
     );
   }
   return BfClashAccent(
@@ -705,5 +726,65 @@ BfClashAccent buildBfClashAccent({
     sidebarBackground: preset.isTelemetry
         ? Color.lerp(preset.backgroundDark, Colors.black, 0.28)
         : null,
+    statusGood: preset.statusGoodDark,
+  );
+}
+
+ThemeData applyBfClashComponentPolish(ThemeData theme) {
+  final accent = theme.extension<BfClashAccent>();
+  if (accent == null || !accent.isTelemetry) {
+    return theme;
+  }
+  final scheme = theme.colorScheme;
+  return theme.copyWith(
+    appBarTheme: theme.appBarTheme.copyWith(
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
+      shape: AppShape.all(10),
+      elevation: 2,
+      highlightElevation: 4,
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: scheme.onPrimaryContainer,
+    ),
+    dialogTheme: theme.dialogTheme.copyWith(
+      shape: AppShape.all(14),
+      backgroundColor: scheme.surfaceContainerLow,
+    ),
+    popupMenuTheme: theme.popupMenuTheme.copyWith(
+      shape: AppShape.all(10),
+      color: scheme.surfaceContainerLow,
+    ),
+    chipTheme: theme.chipTheme.copyWith(
+      shape: AppShape.all(6),
+      side: BorderSide(color: scheme.outlineVariant),
+    ),
+    dividerTheme: theme.dividerTheme.copyWith(
+      color: scheme.outlineVariant.withValues(alpha: 0.65),
+      thickness: 1,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.onPrimary;
+        }
+        return scheme.onSurfaceVariant;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.primary;
+        }
+        return scheme.surfaceContainerHigh;
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return Colors.transparent;
+        }
+        return scheme.outlineVariant;
+      }),
+    ),
   );
 }

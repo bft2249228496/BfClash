@@ -342,6 +342,7 @@ class _SidebarTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colorScheme;
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
     final badge = _badgeCount(ref);
     final foreground = selected ? colors.primary : colors.onSurface;
     return Padding(
@@ -353,19 +354,33 @@ class _SidebarTile extends ConsumerWidget {
           onTap: onTap,
           borderRadius: AppRadius.sm,
           child: Container(
-            decoration: BoxDecoration(
-              gradient: selected
-                  ? LinearGradient(
-                      colors: desktopAccentGradient(context).colors
-                          .map((color) => color.withValues(alpha: 0.16))
-                          .toList(),
-                    )
-                  : null,
-              borderRadius: AppRadius.sm,
-              border: selected
-                  ? Border(left: BorderSide(color: colors.primary, width: 3))
-                  : null,
-            ),
+            decoration: isTelemetry
+                ? BoxDecoration(
+                    color: selected
+                        ? colors.primary.withValues(alpha: 0.15)
+                        : null,
+                    borderRadius: BorderRadius.circular(8),
+                    border: selected
+                        ? Border.all(
+                            color: colors.primary.withValues(alpha: 0.35),
+                          )
+                        : null,
+                  )
+                : BoxDecoration(
+                    gradient: selected
+                        ? LinearGradient(
+                            colors: desktopAccentGradient(context).colors
+                                .map((color) => color.withValues(alpha: 0.16))
+                                .toList(),
+                          )
+                        : null,
+                    borderRadius: AppRadius.sm,
+                    border: selected
+                        ? Border(
+                            left: BorderSide(color: colors.primary, width: 3),
+                          )
+                        : null,
+                  ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Row(
               children: [
@@ -393,7 +408,11 @@ class _SidebarTile extends ConsumerWidget {
                   DecoratedBox(
                     decoration: ShapeDecoration(
                       color: colors.onSurface.withValues(alpha: 0.08),
-                      shape: AppShape.full,
+                      shape: isTelemetry
+                          ? RoundedSuperellipseBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            )
+                          : AppShape.full,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -404,6 +423,9 @@ class _SidebarTile extends ConsumerWidget {
                         '$badge',
                         style: context.textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
+                          fontFeatures: isTelemetry
+                              ? const [FontFeature.tabularFigures()]
+                              : null,
                         ),
                       ),
                     ),
@@ -463,7 +485,14 @@ class AppSidebarContainer extends ConsumerWidget {
         outlineVariant: const Color(0xFF1E293B),
       );
       content = Theme(
-        data: baseTheme.copyWith(colorScheme: contrastScheme),
+        data: baseTheme.copyWith(
+          colorScheme: contrastScheme,
+          textTheme: baseTheme.textTheme.apply(
+            bodyColor: const Color(0xFFF1F5F9),
+            displayColor: const Color(0xFFF1F5F9),
+          ),
+          iconTheme: const IconThemeData(color: Color(0xFF94A3B8)),
+        ),
         child: content,
       );
     }
@@ -515,119 +544,224 @@ class AppSidebarContainer extends ConsumerWidget {
             visible: !isMobileView,
             child: _buildBackground(
               context: context,
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (system.isMacOS) const SizedBox(height: 22),
-                    if (system.isMacOS && extended)
-                      IconButton(
-                        tooltip: context.appLocalizations.toggleLabel,
-                        onPressed: () => ref
-                            .read(appSettingProvider.notifier)
-                            .update(
-                              (state) => state.copyWith(showLabel: false),
+              child: Builder(
+                builder: (context) => SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (system.isMacOS) const SizedBox(height: 22),
+                      if (system.isMacOS && extended)
+                        IconButton(
+                          tooltip: context.appLocalizations.toggleLabel,
+                          onPressed: () => ref
+                              .read(appSettingProvider.notifier)
+                              .update(
+                                (state) => state.copyWith(showLabel: false),
+                              ),
+                          icon: const Icon(Icons.keyboard_double_arrow_left),
+                        ),
+                      const SizedBox(height: 10),
+                      if (!system.isMacOS) ...[
+                        if (extended)
+                          SizedBox(
+                            width: 236,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              child: Row(
+                                children: [
+                                  const ClipRect(child: AppIcon()),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            'BfClash',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: context.textTheme.titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: context
+                                                      .colorScheme
+                                                      .onSurface,
+                                                ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: context.colorScheme.primary
+                                                .withValues(alpha: 0.14),
+                                            borderRadius: BorderRadius.circular(
+                                              5,
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            child: Text(
+                                              _sidebarVersionLabel(),
+                                              style: context
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: context
+                                                        .colorScheme
+                                                        .primary,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontFeatures: const [
+                                                      FontFeature.tabularFigures(),
+                                                    ],
+                                                  ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip:
+                                        context.appLocalizations.toggleLabel,
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: () => ref
+                                        .read(appSettingProvider.notifier)
+                                        .update(
+                                          (state) =>
+                                              state.copyWith(showLabel: false),
+                                        ),
+                                    icon: const Icon(
+                                      Icons.keyboard_double_arrow_left,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                        icon: const Icon(Icons.keyboard_double_arrow_left),
+                          )
+                        else
+                          const ClipRect(child: AppIcon()),
+                        const SizedBox(height: 12),
+                      ],
+                      Expanded(
+                        child: ScrollConfiguration(
+                          behavior: const HiddenBarScrollBehavior(),
+                          child: _SidebarRail(
+                            items: navigationItems,
+                            currentIndex: currentIndex,
+                            showLabel: showLabel,
+                            onSelected: (index) {
+                              _handleToPage(ref, navigationItems[index].label);
+                            },
+                          ),
+                        ),
                       ),
-                    const SizedBox(height: 10),
-                    if (!system.isMacOS) ...[
+                      const SizedBox(height: 16),
                       if (extended)
                         SizedBox(
                           width: 236,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              children: [
-                                const ClipRect(child: AppIcon()),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'BfClash',
-                                    style: context.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: context.appLocalizations.toggleLabel,
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => ref
-                                      .read(appSettingProvider.notifier)
-                                      .update(
-                                        (state) =>
-                                            state.copyWith(showLabel: false),
-                                      ),
-                                  icon: const Icon(
-                                    Icons.keyboard_double_arrow_left,
-                                    size: 18,
-                                  ),
-                                ),
-                              ],
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            child: Consumer(
+                              builder: (context, ref, _) {
+                                final running = ref.watch(isStartProvider);
+                                final connected =
+                                    ref.watch(coreStatusProvider) ==
+                                    CoreStatus.connected;
+                                final active = running && connected;
+                                final accent = BfClashAccent.of(context);
+                                final statusColor = active
+                                    ? (accent.statusGood ??
+                                          const Color(0xFF10B981))
+                                    : context.colorScheme.onSurfaceVariant;
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Divider(
+                                      height: 1,
+                                      color: context.colorScheme.outlineVariant
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'CORE',
+                                          style: context.textTheme.labelSmall
+                                              ?.copyWith(
+                                                color: context
+                                                    .colorScheme
+                                                    .onSurfaceVariant
+                                                    .withValues(alpha: 0.75),
+                                                letterSpacing: 0.9,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                        const Spacer(),
+                                        Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: BoxDecoration(
+                                            color: statusColor,
+                                            shape: BoxShape.circle,
+                                            boxShadow: active
+                                                ? [
+                                                    BoxShadow(
+                                                      color: statusColor
+                                                          .withValues(
+                                                            alpha: 0.55,
+                                                          ),
+                                                      blurRadius: 6,
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          active ? 'RUNNING' : 'STOPPED',
+                                          style: context.textTheme.labelSmall
+                                              ?.copyWith(
+                                                color: statusColor,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 0.4,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
-                        )
-                      else
-                        const ClipRect(child: AppIcon()),
-                      const SizedBox(height: 12),
-                    ],
-                    Expanded(
-                      child: ScrollConfiguration(
-                        behavior: const HiddenBarScrollBehavior(),
-                        child: _SidebarRail(
-                          items: navigationItems,
-                          currentIndex: currentIndex,
-                          showLabel: showLabel,
-                          onSelected: (index) {
-                            _handleToPage(ref, navigationItems[index].label);
-                          },
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (extended)
-                      SizedBox(
-                        width: 236,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 22),
-                          child: Row(
-                            children: [
-                              Text(
-                                _sidebarVersionLabel(),
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: context.colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.7),
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                'GPL-3.0',
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: context.colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.7),
-                                ),
-                              ),
-                            ],
+                      if (!extended)
+                        IconButton(
+                          tooltip: context.appLocalizations.toggleLabel,
+                          onPressed: () {
+                            ref
+                                .read(appSettingProvider.notifier)
+                                .update(
+                                  (state) => state.copyWith(
+                                    showLabel: !state.showLabel,
+                                  ),
+                                );
+                          },
+                          icon: Icon(
+                            Icons.menu,
+                            color: context.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                    if (!extended)
-                      IconButton(
-                        tooltip: context.appLocalizations.toggleLabel,
-                        onPressed: () {
-                          ref
-                              .read(appSettingProvider.notifier)
-                              .update(
-                                (state) =>
-                                    state.copyWith(showLabel: !state.showLabel),
-                              );
-                        },
-                        icon: Icon(
-                          Icons.menu,
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    const SizedBox(height: 16),
-                  ],
+                      const SizedBox(height: 16),
+                    ],
+                  ),
                 ),
               ),
             ),

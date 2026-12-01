@@ -44,6 +44,7 @@ class NetworkSpeed extends ConsumerWidget {
       child: RepaintBoundary(
         child: CommonCard(
           radius: AppCorner.lg,
+          showTopStrip: true,
           onPressed: () {},
           child: Stack(
             children: [
@@ -51,9 +52,11 @@ class NetworkSpeed extends ConsumerWidget {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(
-                      painter: _TelemetryDotGridPainter(
+                      painter: TelemetryDotGridPainter(
                         color: context.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.08,
+                          alpha: Theme.brightnessOf(context) == Brightness.dark
+                              ? 0.13
+                              : 0.15,
                         ),
                       ),
                     ),
@@ -155,6 +158,7 @@ class NetworkSpeed extends ConsumerWidget {
                         up: traffics.map((e) => e.up.toDouble()).toList(),
                         downColor: downTint,
                         upColor: upTint,
+                        isTelemetry: accent.isTelemetry,
                       ),
                     ),
                   ),
@@ -600,27 +604,6 @@ class _PlainStat extends StatelessWidget {
 
 /// Dual-series smoothed line chart (download in cyan, upload in purple)
 /// drawn on a shared scale, matching the prototype's two-line look.
-class _TelemetryDotGridPainter extends CustomPainter {
-  const _TelemetryDotGridPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    const step = 12.0;
-    for (var x = step * 0.5; x < size.width; x += step) {
-      for (var y = step * 0.5; y < size.height; y += step) {
-        canvas.drawCircle(Offset(x, y), 0.9, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TelemetryDotGridPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
 class _DualLineChart extends StatelessWidget {
   const _DualLineChart({
     super.key,
@@ -628,12 +611,14 @@ class _DualLineChart extends StatelessWidget {
     required this.up,
     required this.downColor,
     required this.upColor,
+    this.isTelemetry = false,
   });
 
   final List<double> down;
   final List<double> up;
   final Color downColor;
   final Color upColor;
+  final bool isTelemetry;
 
   @override
   Widget build(BuildContext context) {
@@ -644,6 +629,7 @@ class _DualLineChart extends StatelessWidget {
         downColor: downColor,
         upColor: upColor,
         lineColor: context.colorScheme.outlineVariant,
+        isTelemetry: isTelemetry,
       ),
       child: const SizedBox.expand(),
     );
@@ -657,6 +643,7 @@ class _DualLineChartPainter extends CustomPainter {
     required this.downColor,
     required this.upColor,
     required this.lineColor,
+    required this.isTelemetry,
   });
 
   final List<double> down;
@@ -664,23 +651,34 @@ class _DualLineChartPainter extends CustomPainter {
   final Color downColor;
   final Color upColor;
   final Color lineColor;
+  final bool isTelemetry;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final gridPaint = Paint()
-      ..color = lineColor.withValues(alpha: 0.35)
+      ..color = lineColor.withValues(alpha: isTelemetry ? 0.55 : 0.35)
       ..strokeWidth = 1;
     for (final fraction in [0.25, 0.5, 0.75]) {
       final y = size.height * fraction;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+      if (isTelemetry) {
+        for (double x = 0; x < size.width; x += 7.0) {
+          canvas.drawLine(
+            Offset(x, y),
+            Offset((x + 4.0).clamp(0.0, size.width), y),
+            gridPaint,
+          );
+        }
+      } else {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+      }
     }
     final peak = [
       ...up,
       ...down,
     ].fold<double>(1, (peak, value) => value > peak ? value : peak);
-    _paintSeries(canvas, size, up, upColor, peak);
-    _paintSeries(canvas, size, down, downColor, peak);
+    _paintSeries(canvas, size, up, upColor, peak, dashed: isTelemetry);
+    _paintSeries(canvas, size, down, downColor, peak, dashed: false);
   }
 
   void _paintSeries(
@@ -688,8 +686,9 @@ class _DualLineChartPainter extends CustomPainter {
     Size size,
     List<double> values,
     Color color,
-    double maxValue,
-  ) {
+    double maxValue, {
+    required bool dashed,
+  }) {
     if (values.isEmpty) return;
     Offset pointAt(int index) {
       final x = values.length == 1
@@ -709,7 +708,7 @@ class _DualLineChartPainter extends CustomPainter {
     final linePaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = dashed ? 1.7 : 2.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -726,7 +725,20 @@ class _DualLineChartPainter extends CustomPainter {
       ..lineTo(0, size.height)
       ..close();
     canvas.drawPath(fillPath, fillPaint);
-    canvas.drawPath(path, linePaint);
+    if (dashed) {
+      final dashedPath = Path();
+      for (final metric in path.computeMetrics()) {
+        for (double dist = 0; dist < metric.length; dist += 8.0) {
+          dashedPath.addPath(
+            metric.extractPath(dist, (dist + 5.0).clamp(0.0, metric.length)),
+            Offset.zero,
+          );
+        }
+      }
+      canvas.drawPath(dashedPath, linePaint);
+    } else {
+      canvas.drawPath(path, linePaint);
+    }
 
     final last = pointAt(values.length - 1);
     canvas.drawCircle(last, 4, Paint()..color = color.withValues(alpha: 0.25));
@@ -738,6 +750,7 @@ class _DualLineChartPainter extends CustomPainter {
     return oldDelegate.down != down ||
         oldDelegate.up != up ||
         oldDelegate.downColor != downColor ||
-        oldDelegate.upColor != upColor;
+        oldDelegate.upColor != upColor ||
+        oldDelegate.isTelemetry != isTelemetry;
   }
 }
