@@ -576,5 +576,48 @@ void main() {
         });
       }
     }
+
+    // Mobile dashboard gallery for all 13 themes (dark + light).
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    container.read(viewSizeProvider.notifier).value = const Size(390, 844);
+
+    for (final preset in bfclashThemePresets) {
+      for (final brightness in Brightness.values) {
+        final theme = _telemetryTheme(
+          colorValue: preset.selectionValue,
+          brightness: brightness,
+          isDesktop: false,
+        );
+        const mobileKey = ValueKey('gallery-mobile-shot');
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: TestApp(
+              locale: const Locale('zh', 'CN'),
+              includeNavigatorKey: false,
+              theme: theme,
+              child: const RepaintBoundary(
+                key: mobileKey,
+                child: DashboardView(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(mobileKey),
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1.5);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File(
+            '$galleryDir/mobile-${preset.id}-${brightness.name}.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+    }
   });
 }

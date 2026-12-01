@@ -45,26 +45,150 @@
 
 全部 **13 套内置配色主题**（含 3 套精密遥测主打主题 + 10 套经典焕新主题，外加任意自定义取色）均已完成深浅双模式精调与统一遥测卡片升级，支持点击任意截图查看高清原图：
 
-### 📱 移动端实机预览 (Mobile Showcase)
+### 📱 移动端全套 13 主题画廊 (Mobile · 13 Themes)
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="docs/images/themes/mobile-carbon-dark.png" alt="Carbon Dark Mobile Dashboard" width="240" /><br />
-      <sub><b>Carbon · 碳黑示波</b>（深色仪表盘）</sub>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-carbon-dark.png" alt="Carbon Mobile Dark" width="100%" /><br />
+      <sub><b>Carbon</b> <i>(默认)</i> · 碳黑示波绿</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="docs/images/themes/mobile-glacier-light.png" alt="Glacier Light Mobile Dashboard" width="240" /><br />
-      <sub><b>Glacier · 冰川电青</b>（浅色仪表盘）</sub>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-amber-dark.png" alt="Amber Mobile Dark" width="100%" /><br />
+      <sub><b>Amber</b> · 黑金暖琥珀</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="docs/images/themes/proxies-mobile-amber-dark.png" alt="Amber Dark Mobile Proxies" width="240" /><br />
-      <sub><b>Amber · 黑金暖珀</b>（节点协议与信号柱）</sub>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-glacier-dark.png" alt="Glacier Mobile Dark" width="100%" /><br />
+      <sub><b>Glacier</b> · 深海舰桥蓝</sub>
     </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-party-dark.png" alt="Party Mobile Dark" width="100%" /><br />
+      <sub><b>Party</b> · 黑曜派对</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-gemini-dark.png" alt="Gemini Mobile Dark" width="100%" /><br />
+      <sub><b>Gemini</b> · 星夜蓝紫</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-slate-dark.png" alt="Slate Mobile Dark" width="100%" /><br />
+      <sub><b>Slate</b> · 极客石墨</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-dracula-dark.png" alt="Dracula Mobile Dark" width="100%" /><br />
+      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-sakura-dark.png" alt="Sakura Mobile Dark" width="100%" /><br />
+      <sub><b>Sakura</b> · 柔和樱霞</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-sunset-dark.png" alt="Sunset Mobile Dark" width="100%" /><br />
+      <sub><b>Sunset</b> · 落日暖橘</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-ocean-dark.png" alt="Ocean Mobile Dark" width="100%" /><br />
+      <sub><b>Ocean</b> · 清透海盐</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-obsidian-dark.png" alt="Obsidian Mobile Dark" width="100%" /><br />
+      <sub><b>Obsidian</b> · 极光黑曜</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-ember-dark.png" alt="Ember Mobile Dark" width="100%" /><br />
+      <sub><b>Ember</b> · 琥珀余烬</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-neon-dark.png" alt="Neon Mobile Dark" width="100%" /><br />
+      <sub><b>Neon</b> · 霓虹赛博</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/proxies-mobile-amber-dark.png" alt="Amber Mobile Proxies" width="100%" /><br />
+      <sub><b>节点列表</b> · 协议简写与信号柱</sub>
+    </td>
+    <td align="center" width="25%"></td>
+    <td align="center" width="25%"></td>
   </tr>
 </table>
 
-### 🌙 全部 13 套深色模式画廊 (Dark Mode · 13 Themes)
+<details>
+<summary><b>☀️ 点击展开查看移动端全部 13 套浅色模式画廊 (Mobile Light · 13 Themes)</b></summary>
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-carbon-light.png" alt="Carbon Mobile Light" width="100%" /><br />
+      <sub><b>Carbon</b> <i>(默认)</i> · 钛银机械</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-amber-light.png" alt="Amber Mobile Light" width="100%" /><br />
+      <sub><b>Amber</b> · 暖砂墨绿</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-glacier-light.png" alt="Glacier Mobile Light" width="100%" /><br />
+      <sub><b>Glacier</b> · 冰川电青</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-party-light.png" alt="Party Mobile Light" width="100%" /><br />
+      <sub><b>Party</b> · 黑曜派对</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-gemini-light.png" alt="Gemini Mobile Light" width="100%" /><br />
+      <sub><b>Gemini</b> · 星夜蓝紫</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-slate-light.png" alt="Slate Mobile Light" width="100%" /><br />
+      <sub><b>Slate</b> · 极客石墨</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-dracula-light.png" alt="Dracula Mobile Light" width="100%" /><br />
+      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-sakura-light.png" alt="Sakura Mobile Light" width="100%" /><br />
+      <sub><b>Sakura</b> · 柔和樱霞</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-sunset-light.png" alt="Sunset Mobile Light" width="100%" /><br />
+      <sub><b>Sunset</b> · 落日暖橘</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-ocean-light.png" alt="Ocean Mobile Light" width="100%" /><br />
+      <sub><b>Ocean</b> · 清透海盐</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-obsidian-light.png" alt="Obsidian Mobile Light" width="100%" /><br />
+      <sub><b>Obsidian</b> · 极光黑曜</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-ember-light.png" alt="Ember Mobile Light" width="100%" /><br />
+      <sub><b>Ember</b> · 琥珀余烬</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/images/themes/mobile-neon-light.png" alt="Neon Mobile Light" width="100%" /><br />
+      <sub><b>Neon</b> · 霓虹赛博</sub>
+    </td>
+    <td align="center" width="25%"></td>
+    <td align="center" width="25%"></td>
+    <td align="center" width="25%"></td>
+  </tr>
+</table>
+
+</details>
+
+### 🖥️ 桌面端全套 13 主题深色画廊 (Desktop Dark · 13 Themes)
 
 <table>
   <tr>
@@ -134,7 +258,7 @@
 </table>
 
 <details>
-<summary><b>☀️ 点击展开查看全部 13 套浅色模式画廊 (Light Mode · 13 Themes)</b></summary>
+<summary><b>☀️ 点击展开查看桌面端全部 13 套浅色模式画廊 (Desktop Light · 13 Themes)</b></summary>
 <br />
 
 <table>
