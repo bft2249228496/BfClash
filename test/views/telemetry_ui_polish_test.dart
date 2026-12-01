@@ -482,4 +482,99 @@ void main() {
       }
     }
   });
+
+  testWidgets('generates full 13-theme README gallery when requested', (
+    tester,
+  ) async {
+    final galleryDir = Platform.environment['BFCLASH_GALLERY_DIR'];
+    if (galleryDir == null || galleryDir.isEmpty) {
+      return;
+    }
+
+    tester.view.physicalSize = const Size(1380, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer(
+      overrides: [
+        dashboardCoreStatsProvider.overrideWithValue(false),
+        currentGroupsStateProvider.overrideWithValue(
+          const GroupsState(value: groups),
+        ),
+        delayDataSourceProvider.overrideWithValue(const {
+          'https://www.gstatic.com/generate_204': {
+            '[VMISS-LA] hysteria2-vmiss': 138,
+          },
+        }),
+        navigationItemsStateProvider.overrideWithValue(
+          NavigationItemsState(
+            value: navigation.getItems(openLogs: true, hasProxies: true),
+          ),
+        ),
+        networkDetectionProvider.overrideWith(FixedNetworkDetection.new),
+        localIpProvider.overrideWithBuild((_, _) => '192.168.31.22'),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(showLabel: true));
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    container.read(runTimeProvider.notifier).value = 9678000;
+    container.read(viewSizeProvider.notifier).value = const Size(1380, 960);
+    navigationPort = navigation;
+    addTearDown(() => navigationPort = null);
+    for (var i = 0; i < 30; i++) {
+      container
+          .read(trafficsProvider.notifier)
+          .addTraffic(
+            Traffic(
+              down: (i % 7 + 1) * 512 * 1024,
+              up: (i % 5 + 1) * 128 * 1024,
+            ),
+          );
+    }
+
+    Directory(galleryDir).createSync(recursive: true);
+
+    for (final preset in bfclashThemePresets) {
+      for (final brightness in Brightness.values) {
+        final theme = _telemetryTheme(
+          colorValue: preset.selectionValue,
+          brightness: brightness,
+          isDesktop: true,
+        );
+        const key = ValueKey('gallery-desktop-shot');
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: TestApp(
+              locale: const Locale('zh', 'CN'),
+              includeNavigatorKey: false,
+              theme: theme,
+              child: const RepaintBoundary(
+                key: key,
+                child: AppSidebarContainer(child: DesktopDashboardView()),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(key),
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1.0);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File(
+            '$galleryDir/${preset.id}-${brightness.name}.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+    }
+  });
 }

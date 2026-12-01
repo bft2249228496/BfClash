@@ -40,22 +40,170 @@
 
 ---
 
-## 🎨 多风格主题与界面预览
+## 🎨 全套 13 主题画廊与实机预览
 
-可在「工具 → 主题」中自由切换三套全新 **精密遥测主题** 与原有的 **10 套派对流光主题**（或任意自定义取色）：
+可在「工具 → 主题」中自由切换全部 **13 套内置配色主题**（含 3 套精密遥测主打主题 + 10 套经典焕新主题，外加任意自定义取色），深浅模式均已精调对比度并统一遥测卡片与图标主色。点击任意截图可放大查看高清原图：
 
-| 主题预设 | 深色模式风格 | 浅色模式风格 |
-| :--- | :--- | :--- |
-| **Carbon** *(默认)* | 碳黑示波绿（`#0B0E11` + `#10B981`） | 钛银机械（`#E2E7EC` + `#111827`） |
-| **Amber** | 黑金暖琥珀（`#14110E` + `#F59E0B`） | 暖砂墨绿（`#EDEAE2` + `#115E59`） |
-| **Glacier** | 深海舰桥蓝（`#071019` + `#06B6D4`） | 冰川电青 + 桌面深海反差侧栏（`#D8E3EE` + `#0E7490`） |
+### 📱 移动端实机预览
 
-<p align="center">
-  <img src="docs/images/themes-dark-preview.svg" alt="BfClash 深色精密遥测主题三联预览" width="100%">
-</p>
-<p align="center">
-  <img src="docs/images/themes-light-preview.svg" alt="BfClash 浅色高辨识度主题三联预览" width="100%">
-</p>
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/mobile-carbon-dark.png" alt="Carbon 深色移动端仪表盘" width="240" /><br />
+      <sub><b>Carbon · 碳黑示波</b>（深色仪表盘）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/mobile-glacier-light.png" alt="Glacier 浅色移动端仪表盘" width="240" /><br />
+      <sub><b>Glacier · 冰川电青</b>（浅色仪表盘）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/proxies-mobile-amber-dark.png" alt="Amber 深色移动端节点列表" width="240" /><br />
+      <sub><b>Amber · 黑金暖珀</b>（节点协议与信号柱）</sub>
+    </td>
+  </tr>
+</table>
+
+### 🌙 全部 13 套深色模式画廊
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/carbon-dark.png" alt="Carbon 深色主题" width="100%" /><br />
+      <sub><b>Carbon</b> <i>(默认)</i> · 碳黑示波绿</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/amber-dark.png" alt="Amber 深色主题" width="100%" /><br />
+      <sub><b>Amber</b> · 黑金暖琥珀</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/glacier-dark.png" alt="Glacier 深色主题" width="100%" /><br />
+      <sub><b>Glacier</b> · 深海舰桥蓝</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/party-dark.png" alt="Party 深色主题" width="100%" /><br />
+      <sub><b>Party</b> · 黑曜派对</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/gemini-dark.png" alt="Gemini 深色主题" width="100%" /><br />
+      <sub><b>Gemini</b> · 星夜蓝紫</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/slate-dark.png" alt="Slate 深色主题" width="100%" /><br />
+      <sub><b>Slate</b> · 极客石墨</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/dracula-dark.png" alt="Dracula 深色主题" width="100%" /><br />
+      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/sakura-dark.png" alt="Sakura 深色主题" width="100%" /><br />
+      <sub><b>Sakura</b> · 柔和樱霞</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/sunset-dark.png" alt="Sunset 深色主题" width="100%" /><br />
+      <sub><b>Sunset</b> · 落日暖橘</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/ocean-dark.png" alt="Ocean 深色主题" width="100%" /><br />
+      <sub><b>Ocean</b> · 清透海盐</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/obsidian-dark.png" alt="Obsidian 深色主题" width="100%" /><br />
+      <sub><b>Obsidian</b> · 极光黑曜</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/ember-dark.png" alt="Ember 深色主题" width="100%" /><br />
+      <sub><b>Ember</b> · 琥珀余烬</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/neon-dark.png" alt="Neon 深色主题" width="100%" /><br />
+      <sub><b>Neon</b> · 霓虹赛博</sub>
+    </td>
+    <td align="center" width="33%"></td>
+    <td align="center" width="33%"></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>☀️ 点击展开查看全部 13 套浅色模式画廊</b></summary>
+<br />
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/carbon-light.png" alt="Carbon 浅色主题" width="100%" /><br />
+      <sub><b>Carbon</b> <i>(默认)</i> · 钛银机械</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/amber-light.png" alt="Amber 浅色主题" width="100%" /><br />
+      <sub><b>Amber</b> · 暖砂墨绿</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/glacier-light.png" alt="Glacier 浅色主题" width="100%" /><br />
+      <sub><b>Glacier</b> · 冰川电青</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/party-light.png" alt="Party 浅色主题" width="100%" /><br />
+      <sub><b>Party</b> · 黑曜派对</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/gemini-light.png" alt="Gemini 浅色主题" width="100%" /><br />
+      <sub><b>Gemini</b> · 星夜蓝紫</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/slate-light.png" alt="Slate 浅色主题" width="100%" /><br />
+      <sub><b>Slate</b> · 极客石墨</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/dracula-light.png" alt="Dracula 浅色主题" width="100%" /><br />
+      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/sakura-light.png" alt="Sakura 浅色主题" width="100%" /><br />
+      <sub><b>Sakura</b> · 柔和樱霞</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/sunset-light.png" alt="Sunset 浅色主题" width="100%" /><br />
+      <sub><b>Sunset</b> · 落日暖橘</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/ocean-light.png" alt="Ocean 浅色主题" width="100%" /><br />
+      <sub><b>Ocean</b> · 清透海盐</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/obsidian-light.png" alt="Obsidian 浅色主题" width="100%" /><br />
+      <sub><b>Obsidian</b> · 极光黑曜</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/ember-light.png" alt="Ember 浅色主题" width="100%" /><br />
+      <sub><b>Ember</b> · 琥珀余烬</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/themes/neon-light.png" alt="Neon 浅色主题" width="100%" /><br />
+      <sub><b>Neon</b> · 霓虹赛博</sub>
+    </td>
+    <td align="center" width="33%"></td>
+    <td align="center" width="33%"></td>
+  </tr>
+</table>
+
+</details>
 
 ---
 
