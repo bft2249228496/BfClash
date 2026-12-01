@@ -118,17 +118,23 @@ class _QuickSwitchCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            isOn
-                                ? context.appLocalizations.stateOn
-                                : context.appLocalizations.stateOff,
+                            accent.isTelemetry
+                                ? (isOn
+                                      ? context.appLocalizations.stateOn
+                                      : context.appLocalizations.stateOff)
+                                : context.appLocalizations.options,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: isOn
-                                  ? (accent.statusGood ?? colors.primary)
-                                  : colors.onSurfaceVariant,
-                            ),
+                            style: accent.isTelemetry
+                                ? context.textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: isOn
+                                        ? (accent.statusGood ?? colors.primary)
+                                        : colors.onSurfaceVariant,
+                                  )
+                                : Theme.of(context).textTheme.titleSmall
+                                      ?.adjustSize(-2)
+                                      .toLight,
                           ),
                         ),
                         const SizedBox(width: 6),
