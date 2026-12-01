@@ -117,7 +117,7 @@ const toolsStoreKey = PageStorageKey<String>('tools');
 const bfclashTailscaleOutboundName = 'BfClash-Tailscale';
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
-const defaultPrimaryColor = bfclashGeminiColor;
+const defaultPrimaryColor = bfclashCarbonColor;
 
 double getWidgetHeight(num lines) {
   final space = 14.mAp;
@@ -132,6 +132,9 @@ const pausedMaxRequestsLength = maxRequestsLength * 2;
 const trafficSampleLength = 30;
 
 const defaultPrimaryColors = [
+  bfclashCarbonColor,
+  bfclashAmberColor,
+  bfclashGlacierColor,
   bfclashPartyColor,
   bfclashGeminiColor,
   bfclashSlateColor,

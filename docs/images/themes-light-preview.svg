@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" fill="none">
+  <rect width="1200" height="460" rx="18" fill="#DCE3EC"/>
+  <text x="36" y="42" fill="#0F172A" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">BfClash · 浅色高辨识度主题三联预览 (Light Mode)</text>
+  <text x="36" y="64" fill="#475569" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">钛银机械 (Carbon Light) / 暖砂墨绿 (Amber Light) / 冰川电青+深色反差侧栏 (Glacier Light)</text>
+
+  <!-- Panel 1: C1 Titanium Light -->
+  <g transform="translate(36, 84)">
+    <rect width="356" height="346" rx="14" fill="#E2E7EC" stroke="#C6D0DC"/>
+    <rect width="356" height="46" rx="14" fill="#D8DFE7"/>
+    <rect y="34" width="356" height="12" fill="#D8DFE7"/>
+    <line x1="0" y1="46" x2="356" y2="46" stroke="#C6D0DC"/>
+    <text x="16" y="22" fill="#0F172A" font-family="ui-monospace, monospace" font-size="12" font-weight="700">C1 · Carbon 钛银机械</text>
+    <text x="16" y="38" fill="#526071" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">阳极氧化铝银灰 · 冷瓷白 · 纯黑机械按键</text>
+    <!-- Mini desktop strip -->
+    <rect x="14" y="58" width="328" height="62" rx="8" fill="#E2E7EC" stroke="#C6D0DC"/>
+    <rect x="14" y="58" width="66" height="62" rx="8" fill="#D8DFE7"/>
+    <line x1="80" y1="58" x2="80" y2="120" stroke="#C6D0DC"/>
+    <rect x="22" y="70" width="50" height="16" rx="4" fill="#111827"/>
+    <text x="29" y="81" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" font-weight="600">仪表盘</text>
+    <text x="29" y="102" fill="#526071" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9">代理节点</text>
+    <rect x="90" y="66" width="118" height="46" rx="6" fill="#F8FAFC" stroke="#C6D0DC"/>
+    <text x="98" y="81" fill="#526071" font-family="ui-monospace, monospace" font-size="8">DOWN</text>
+    <text x="98" y="101" fill="#0F172A" font-family="ui-monospace, monospace" font-size="12" font-weight="700">12.4 MB/s</text>
+    <rect x="216" y="66" width="118" height="46" rx="6" fill="#F8FAFC" stroke="#C6D0DC"/>
+    <text x="224" y="81" fill="#526071" font-family="ui-monospace, monospace" font-size="8">EXIT</text>
+    <text x="224" y="101" fill="#059669" font-family="ui-monospace, monospace" font-size="11" font-weight="700">HY2 · 138ms</text>
+    <!-- Hero card -->
+    <rect x="14" y="130" width="328" height="72" rx="10" fill="#F8FAFC" stroke="#C6D0DC"/>
+    <circle cx="30" cy="148" r="4" fill="#059669"/>
+    <text x="40" y="151" fill="#059669" font-family="ui-monospace, monospace" font-size="10" font-weight="700">TUNNEL · ACTIVE</text>
+    <text x="28" y="178" fill="#0F172A" font-family="ui-monospace, monospace" font-size="18" font-weight="700">02:41:18</text>
+    <rect x="250" y="144" width="76" height="30" rx="7" fill="#111827"/>
+    <text x="270" y="163" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">已连接</text>
+    <!-- Speed wave card -->
+    <rect x="14" y="210" width="328" height="62" rx="10" fill="#F8FAFC" stroke="#C6D0DC"/>
+    <path d="M26 258 C65 254, 90 230, 130 236 C170 242, 200 220, 240 228 C275 234, 300 218, 330 224" stroke="#0891B2" stroke-width="2" fill="none"/>
+    <path d="M26 264 C70 260, 105 250, 145 252 C190 254, 225 242, 265 246 C295 248, 315 240, 330 242" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 2" fill="none"/>
+    <!-- Node row -->
+    <rect x="14" y="280" width="159" height="44" rx="8" fill="#FFFFFF" stroke="#111827" stroke-width="1.4"/>
+    <text x="24" y="298" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10" font-weight="700">vmiss hysteria2</text>
+    <text x="24" y="314" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="700">HY2 · 138 ms</text>
+    <rect x="183" y="280" width="159" height="44" rx="8" fill="#F8FAFC" stroke="#C6D0DC"/>
+    <text x="193" y="298" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10" font-weight="600">nosla ShadowTLS</text>
+    <text x="193" y="314" fill="#526071" font-family="ui-monospace, monospace" font-size="9">STLS · 142 ms</text>
+    <text x="16" y="338" fill="#526071" font-family="ui-monospace, monospace" font-size="9">#E2E7EC · #F8FAFC · #111827</text>
+  </g>
+
+  <!-- Panel 2: C2 Alabaster Light -->
+  <g transform="translate(422, 84)">
+    <rect width="356" height="346" rx="14" fill="#EDEAE2" stroke="#D5CFC2"/>
+    <rect width="356" height="46" rx="14" fill="#E4E0D6"/>
+    <rect y="34" width="356" height="12" fill="#E4E0D6"/>
+    <line x1="0" y1="46" x2="356" y2="46" stroke="#D5CFC2"/>
+    <text x="16" y="22" fill="#1C1B18" font-family="ui-monospace, monospace" font-size="12" font-weight="700">C2 · Amber 暖砂墨绿</text>
+    <text x="16" y="38" fill="#666156" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">亚麻砂岩底 · 象牙暖白 · 深松林绿</text>
+    <!-- Mini desktop strip -->
+    <rect x="14" y="58" width="328" height="62" rx="8" fill="#EDEAE2" stroke="#D5CFC2"/>
+    <rect x="14" y="58" width="66" height="62" rx="8" fill="#E4E0D6"/>
+    <line x1="80" y1="58" x2="80" y2="120" stroke="#D5CFC2"/>
+    <rect x="22" y="70" width="50" height="16" rx="4" fill="#115E59"/>
+    <text x="29" y="81" fill="#F0FDFA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" font-weight="600">仪表盘</text>
+    <text x="29" y="102" fill="#666156" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9">代理节点</text>
+    <rect x="90" y="66" width="118" height="46" rx="6" fill="#FAF8F3" stroke="#D5CFC2"/>
+    <text x="98" y="81" fill="#666156" font-family="ui-monospace, monospace" font-size="8">DOWN</text>
+    <text x="98" y="101" fill="#1C1B18" font-family="ui-monospace, monospace" font-size="12" font-weight="700">12.4 MB/s</text>
+    <rect x="216" y="66" width="118" height="46" rx="6" fill="#FAF8F3" stroke="#D5CFC2"/>
+    <text x="224" y="81" fill="#666156" font-family="ui-monospace, monospace" font-size="8">EXIT</text>
+    <text x="224" y="101" fill="#0F766E" font-family="ui-monospace, monospace" font-size="11" font-weight="700">HY2 · 138ms</text>
+    <!-- Hero card -->
+    <rect x="14" y="130" width="328" height="72" rx="10" fill="#FAF8F3" stroke="#D5CFC2"/>
+    <circle cx="30" cy="148" r="4" fill="#0F766E"/>
+    <text x="40" y="151" fill="#0F766E" font-family="ui-monospace, monospace" font-size="10" font-weight="700">TUNNEL · ACTIVE</text>
+    <text x="28" y="178" fill="#1C1B18" font-family="ui-monospace, monospace" font-size="18" font-weight="700">02:41:18</text>
+    <rect x="250" y="144" width="76" height="30" rx="7" fill="#115E59"/>
+    <text x="270" y="163" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">已连接</text>
+    <!-- Speed wave card -->
+    <rect x="14" y="210" width="328" height="62" rx="10" fill="#FAF8F3" stroke="#D5CFC2"/>
+    <path d="M26 258 C65 254, 90 230, 130 236 C170 242, 200 220, 240 228 C275 234, 300 218, 330 224" stroke="#0F766E" stroke-width="2" fill="none"/>
+    <path d="M26 264 C70 260, 105 250, 145 252 C190 254, 225 242, 265 246 C295 248, 315 240, 330 242" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4 2" fill="none"/>
+    <!-- Node row -->
+    <rect x="14" y="280" width="159" height="44" rx="8" fill="#F0F7F5" stroke="#115E59" stroke-width="1.4"/>
+    <text x="24" y="298" fill="#1C1B18" font-family="ui-monospace, monospace" font-size="10" font-weight="700">vmiss hysteria2</text>
+    <text x="24" y="314" fill="#0F766E" font-family="ui-monospace, monospace" font-size="9" font-weight="700">HY2 · 138 ms</text>
+    <rect x="183" y="280" width="159" height="44" rx="8" fill="#FAF8F3" stroke="#D5CFC2"/>
+    <text x="193" y="298" fill="#1C1B18" font-family="ui-monospace, monospace" font-size="10" font-weight="600">nosla ShadowTLS</text>
+    <text x="193" y="314" fill="#666156" font-family="ui-monospace, monospace" font-size="9">STLS · 142 ms</text>
+    <text x="16" y="338" fill="#666156" font-family="ui-monospace, monospace" font-size="9">#EDEAE2 · #FAF8F3 · #115E59</text>
+  </g>
+
+  <!-- Panel 3: C3 Glacier Light + Dark Contrast Sidebar -->
+  <g transform="translate(808, 84)">
+    <rect width="356" height="346" rx="14" fill="#D8E3EE" stroke="#B8C9DA"/>
+    <rect width="356" height="46" rx="14" fill="#0F172A"/>
+    <rect y="34" width="356" height="12" fill="#0F172A"/>
+    <line x1="0" y1="46" x2="356" y2="46" stroke="#1E293B"/>
+    <text x="16" y="22" fill="#F1F5F9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">C3 · Glacier 冰川电青</text>
+    <text x="16" y="38" fill="#94A3B8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">冰川雾青底 · 纯白浮卡 · 深色反差侧栏</text>
+    <!-- Mini desktop strip with dark contrast sidebar -->
+    <rect x="14" y="58" width="328" height="62" rx="8" fill="#D8E3EE" stroke="#B8C9DA"/>
+    <rect x="14" y="58" width="66" height="62" rx="8" fill="#0F172A"/>
+    <line x1="80" y1="58" x2="80" y2="120" stroke="#1E293B"/>
+    <rect x="22" y="70" width="50" height="16" rx="4" fill="#06B6D4" fill-opacity="0.22"/>
+    <text x="29" y="81" fill="#22D3EE" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" font-weight="600">仪表盘</text>
+    <text x="29" y="102" fill="#94A3B8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9">代理节点</text>
+    <rect x="90" y="66" width="118" height="46" rx="6" fill="#FFFFFF" stroke="#B8C9DA"/>
+    <rect x="90" y="66" width="118" height="2.5" rx="1" fill="#0E7490"/>
+    <text x="98" y="82" fill="#475569" font-family="ui-monospace, monospace" font-size="8">DOWN</text>
+    <text x="98" y="101" fill="#0B1324" font-family="ui-monospace, monospace" font-size="12" font-weight="700">12.4 MB/s</text>
+    <rect x="216" y="66" width="118" height="46" rx="6" fill="#FFFFFF" stroke="#B8C9DA"/>
+    <rect x="216" y="66" width="118" height="2.5" rx="1" fill="#0E7490"/>
+    <text x="224" y="82" fill="#475569" font-family="ui-monospace, monospace" font-size="8">EXIT</text>
+    <text x="224" y="101" fill="#059669" font-family="ui-monospace, monospace" font-size="11" font-weight="700">HY2 · 138ms</text>
+    <!-- Hero card -->
+    <rect x="14" y="130" width="328" height="72" rx="10" fill="#FFFFFF" stroke="#B8C9DA"/>
+    <rect x="14" y="130" width="328" height="2.5" rx="1" fill="#0E7490"/>
+    <circle cx="30" cy="148" r="4" fill="#059669"/>
+    <text x="40" y="151" fill="#059669" font-family="ui-monospace, monospace" font-size="10" font-weight="700">TUNNEL · ACTIVE</text>
+    <text x="28" y="178" fill="#0B1324" font-family="ui-monospace, monospace" font-size="18" font-weight="700">02:41:18</text>
+    <rect x="250" y="144" width="76" height="30" rx="7" fill="#0E7490"/>
+    <text x="270" y="163" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">已连接</text>
+    <!-- Speed wave card -->
+    <rect x="14" y="210" width="328" height="62" rx="10" fill="#FFFFFF" stroke="#B8C9DA"/>
+    <path d="M26 258 C65 254, 90 230, 130 236 C170 242, 200 220, 240 228 C275 234, 300 218, 330 224" stroke="#0284C7" stroke-width="2" fill="none"/>
+    <path d="M26 264 C70 260, 105 250, 145 252 C190 254, 225 242, 265 246 C295 248, 315 240, 330 242" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4 2" fill="none"/>
+    <!-- Node row -->
+    <rect x="14" y="280" width="159" height="44" rx="8" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.4"/>
+    <rect x="14" y="280" width="159" height="2.5" rx="1" fill="#0E7490"/>
+    <text x="24" y="299" fill="#0B1324" font-family="ui-monospace, monospace" font-size="10" font-weight="700">vmiss hysteria2</text>
+    <text x="24" y="314" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="700">HY2 · 138 ms</text>
+    <rect x="183" y="280" width="159" height="44" rx="8" fill="#FFFFFF" stroke="#B8C9DA"/>
+    <text x="193" y="299" fill="#0B1324" font-family="ui-monospace, monospace" font-size="10" font-weight="600">nosla ShadowTLS</text>
+    <text x="193" y="314" fill="#475569" font-family="ui-monospace, monospace" font-size="9">STLS · 142 ms</text>
+    <text x="16" y="338" fill="#475569" font-family="ui-monospace, monospace" font-size="9">#D8E3EE · #FFFFFF · #0E7490</text>
+  </g>
+</svg>

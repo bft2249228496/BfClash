@@ -192,9 +192,10 @@ class CommonCard extends StatelessWidget {
       return colorScheme.surfaceContainerHigh;
     }
     if (isSelected) {
-      return system.isDesktop
+      final accent = BfClashAccent.of(context);
+      return system.isDesktop || accent.isTelemetry
           ? Color.alphaBlend(
-              colorScheme.primary.withValues(alpha: 0.10),
+              colorScheme.primary.withValues(alpha: 0.11),
               colorScheme.surfaceContainerLow,
             )
           : colorScheme.secondaryContainer;
@@ -214,7 +215,9 @@ class CommonCard extends StatelessWidget {
       return colorScheme.onSurfaceVariant;
     }
     if (isSelected) {
-      return colorScheme.onSecondaryContainer;
+      return BfClashAccent.of(context).isTelemetry
+          ? colorScheme.onSurface
+          : colorScheme.onSecondaryContainer;
     }
     return colorScheme.onSurfaceVariant;
   }
@@ -227,11 +230,19 @@ class CommonCard extends StatelessWidget {
     return colorScheme.primary;
   }
 
+  double _effectiveRadius(BuildContext context) {
+    if (BfClashAccent.of(context).isTelemetry) {
+      return 10.0;
+    }
+    return radius ?? AppCorner.md;
+  }
+
   Widget _buildButton(
     BuildContext context,
     Widget childWidget,
     FocusNode? focusNode,
   ) {
+    final effectiveShape = shape ?? AppShape.all(_effectiveRadius(context));
     return switch (type == CommonCardType.filled) {
       true => FilledButton(
         focusNode: focusNode,
@@ -240,7 +251,7 @@ class CommonCard extends StatelessWidget {
         style:
             FilledButton.styleFrom(
               padding: padding ?? EdgeInsets.zero,
-              shape: shape ?? AppShape.all(radius ?? AppCorner.md),
+              shape: effectiveShape,
               iconSize: 20,
               iconColor: _buildIconColor(context),
               foregroundColor: _buildForegroundColor(context),
@@ -264,7 +275,7 @@ class CommonCard extends StatelessWidget {
         style:
             OutlinedButton.styleFrom(
               padding: padding ?? EdgeInsets.zero,
-              shape: shape ?? AppShape.all(radius ?? AppCorner.md),
+              shape: effectiveShape,
               iconSize: 20,
               iconColor: _buildIconColor(context),
               backgroundColor: _buildBackgroundColor(context),
@@ -294,6 +305,23 @@ class CommonCard extends StatelessWidget {
             info: info!,
           ),
           Flexible(flex: 1, child: child),
+        ],
+      );
+    }
+
+    final topStripColor = BfClashAccent.of(context).topStripColor;
+    if (topStripColor != null && isSelected && type != CommonCardType.filled) {
+      childWidget = Stack(
+        children: [
+          childWidget,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Container(height: 2.5, color: topStripColor),
+            ),
+          ),
         ],
       );
     }

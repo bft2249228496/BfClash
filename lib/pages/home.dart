@@ -89,20 +89,31 @@ class _HomeShell extends ConsumerWidget {
               removeLeft: true,
               removeRight: true,
               context: context,
-              child: NavigationBarTheme(
-                data: _NavigationBarDefaultsM3(context),
-                child: NavigationBar(
-                  destinations: [
-                    for (final item in navigationItems)
-                      NavigationDestination(
-                        icon: item.icon,
-                        label: item.label.label,
-                      ),
-                  ],
-                  onDestinationSelected: (index) {
-                    _handleToPage(navigationItems[index].label, ref);
-                  },
-                  selectedIndex: state.currentIndex,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+                child: NavigationBarTheme(
+                  data: _NavigationBarDefaultsM3(context),
+                  child: NavigationBar(
+                    destinations: [
+                      for (final item in navigationItems)
+                        NavigationDestination(
+                          icon: item.icon,
+                          label: item.label.label,
+                        ),
+                    ],
+                    onDestinationSelected: (index) {
+                      _handleToPage(navigationItems[index].label, ref);
+                    },
+                    selectedIndex: state.currentIndex,
+                  ),
                 ),
               ),
             ),
@@ -259,8 +270,8 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
 class _NavigationBarDefaultsM3 extends NavigationBarThemeData {
   _NavigationBarDefaultsM3(this.context)
     : super(
-        height: 80.0,
-        elevation: 3.0,
+        height: 68.0,
+        elevation: 0.0,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       );
 

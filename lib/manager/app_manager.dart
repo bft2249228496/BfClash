@@ -427,12 +427,47 @@ class AppSidebarContainer extends ConsumerWidget {
     required BuildContext context,
     required Widget child,
   }) {
-    return Material(
-      color: system.isDesktop
-          ? context.colorScheme.surfaceContainerLowest
-          : context.colorScheme.surfaceContainer,
+    final accent = BfClashAccent.of(context);
+    final baseTheme = Theme.of(context);
+    final colors = baseTheme.colorScheme;
+    final bg =
+        accent.sidebarBackground ??
+        (system.isDesktop
+            ? colors.surfaceContainerLowest
+            : colors.surfaceContainer);
+    Widget content = DecoratedBox(
+      decoration: BoxDecoration(
+        color: bg,
+        border: system.isDesktop
+            ? Border(
+                right: BorderSide(
+                  color: accent.darkContrastSidebar
+                      ? const Color(0xFF1E293B)
+                      : colors.outlineVariant.withValues(alpha: 0.6),
+                ),
+              )
+            : null,
+      ),
       child: child,
     );
+    if (accent.darkContrastSidebar) {
+      final contrastScheme = ColorScheme.dark(
+        primary: const Color(0xFF22D3EE),
+        onPrimary: const Color(0xFF042129),
+        surface: bg,
+        surfaceContainerLowest: bg,
+        surfaceContainerLow: const Color(0xFF162238),
+        surfaceContainer: const Color(0xFF1E293B),
+        onSurface: const Color(0xFFF1F5F9),
+        onSurfaceVariant: const Color(0xFF94A3B8),
+        outlineVariant: const Color(0xFF1E293B),
+      );
+      content = Theme(
+        data: baseTheme.copyWith(colorScheme: contrastScheme),
+        child: content,
+      );
+    }
+    return Material(color: Colors.transparent, child: content);
   }
 
   void _updateSideBarWidth(WidgetRef ref, double contentWidth) {

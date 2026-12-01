@@ -215,21 +215,37 @@ class _BfClashPresetItem extends ConsumerWidget {
                           child: Row(
                             children: [
                               Container(
-                                width: 38,
+                                width: 42,
                                 height: 38,
+                                padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      preset.primary(brightness),
-                                      preset.accent?.last ??
-                                          preset.card(brightness),
-                                    ],
-                                  ),
+                                  color: preset.background(brightness),
+                                  borderRadius: BorderRadius.circular(9),
                                   border: Border.all(
                                     color: preset.border(brightness),
+                                  ),
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: preset.card(brightness),
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(
+                                      color: preset
+                                          .border(brightness)
+                                          .withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.bottomRight,
+                                    child: Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                        color: preset.primary(brightness),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),

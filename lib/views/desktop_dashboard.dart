@@ -295,6 +295,9 @@ class _DesktopStatusCapsule extends ConsumerWidget {
 
     final traffic = ref.watch(trafficsProvider).list.lastOrNull;
     final active = running && status == CoreStatus.connected;
+    final accent = BfClashAccent.of(context);
+    final downTint = accent.downTint ?? kDashboardDownTint;
+    final upTint = accent.upTint ?? kDashboardUpTint;
 
     return Container(
       height: 40,
@@ -336,13 +339,13 @@ class _DesktopStatusCapsule extends ConsumerWidget {
             const SizedBox(width: 12),
             _RateText(
               icon: Icons.south_rounded,
-              tint: kDashboardDownTint,
+              tint: downTint,
               value: traffic?.down,
             ),
             const SizedBox(width: 12),
             _RateText(
               icon: Icons.north_rounded,
-              tint: kDashboardUpTint,
+              tint: upTint,
               value: traffic?.up,
             ),
           ],

@@ -11,6 +11,7 @@ const _buttonHeight = 56.0;
 TextStyle? _runTimeTextStyle(BuildContext context) {
   return context.textTheme.titleMedium?.toSoftBold.copyWith(
     color: context.colorScheme.onPrimaryContainer,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 }
 
@@ -18,6 +19,7 @@ TextStyle? _hundredsTextStyle(BuildContext context) {
   return context.textTheme.titleMedium?.toSoftBold.copyWith(
     color: context.colorScheme.primary,
     fontWeight: FontWeight.w600,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 }
 

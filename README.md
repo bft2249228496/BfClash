@@ -34,10 +34,30 @@
 
 ## 🌟 核心亮点 (Highlights)
 
-- 🎨 **黑曜派对流光美学 (Party Neon Aesthetics)**：深度定制的暗黑派对视觉系统，核心指标与动态折线图融入极光霓虹流光渐变（`#38BDF8` ➔ `#818CF8` ➔ `#C084FC`），全界面告别生硬死白，采用舒适护眼的柔和冰月白与雾感紫蓝灰。
+- 🎨 **精密遥测双端美学 & 多主题切换 (Precision Telemetry & Themes)**：除完整保留原有的黑曜派对（Party）、Gemini、Obsidian 等 10 套经典主题外，新增 **Carbon（碳黑示波 · 钛银机械）**、**Amber（黑金暖珀 · 暖砂墨绿）**、**Glacier（深海舰桥 · 冰川电青+深色反差侧栏）** 三套深浅成对精密遥测主题，支持全部预设与自定义取色一键切换。
 - 📱 **多平台无缝体验 (Multi-Platform Support)**：基于 Flutter 3.x 驱动，完美适配 Android 各大主流手机架构（ARM64 / ARMv7 / x86_64）及桌面系统。
 - ⚡ **高性能 ClashMeta 内核**：集成强大稳定的 Clash.Meta / Mihomo 核心，全面支持主流协议与分流规则，低内存占用与智能 GC。
 - 🛡️ **纯粹安全、开箱即用**：支持订阅自动拉取与定时同步、WebDAV 云端数据同步、分应用代理与精准访问控制。
+
+---
+
+## 🎨 主题预览 (Theme Showcase)
+
+软件内置三套全新精密遥测配色体系（均支持深色/浅色自由切换，并完整保留原有的 Party / Gemini / Slate 等全部主题预设）：
+
+| 主题预设 | 深色模式特征 | 浅色模式特征 |
+| :--- | :--- | :--- |
+| **Carbon** *(默认)* | 碳黑示波绿（`#0B0E11` + `#10B981`） | 钛银机械（`#E2E7EC` + `#111827`） |
+| **Amber** | 黑金暖琥珀（`#14110E` + `#F59E0B`） | 暖砂墨绿（`#EDEAE2` + `#115E59`） |
+| **Glacier** | 深海舰桥蓝（`#071019` + `#06B6D4`） | 冰川电青 + 桌面深海反差侧栏（`#D8E3EE` + `#0E7490` / `#0F172A`） |
+
+### 深色模式对比 (Dark Mode)
+
+![BfClash Dark Themes Preview](docs/images/themes-dark-preview.svg)
+
+### 浅色模式对比 (Light Mode)
+
+![BfClash Light Themes Preview](docs/images/themes-light-preview.svg)
 
 ---
 

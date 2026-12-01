@@ -36,150 +36,172 @@ class NetworkSpeed extends ConsumerWidget {
     final traffics = ref.watch(trafficsProvider).list;
     final totalTraffic = ref.watch(totalTrafficProvider);
     final last = traffics.isEmpty ? const Traffic() : traffics.last;
+    final accent = BfClashAccent.of(context);
+    final downTint = accent.downTint ?? kDashboardDownTint;
+    final upTint = accent.upTint ?? kDashboardUpTint;
     return SizedBox(
       height: height ?? getWidgetHeight(2),
       child: RepaintBoundary(
         child: CommonCard(
           radius: AppCorner.lg,
           onPressed: () {},
-          child: Column(
+          child: Stack(
             children: [
-              Padding(
-                padding: height == null
-                    ? const EdgeInsets.fromLTRB(16, 12, 16, 0)
-                    : baseInfoEdgeInsets.copyWith(bottom: 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: height == null
-                          ? Row(
-                              children: [
-                                Icon(
-                                  Icons.speed_sharp,
-                                  size: 16,
-                                  color: context.colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    appLocalizations.realtimeRate,
-                                    style: context.textTheme.titleSmall
-                                        ?.copyWith(
-                                          color: context
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
+              if (accent.isTelemetry)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _TelemetryDotGridPainter(
+                        color: context.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.08,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Column(
+                children: [
+                  Padding(
+                    padding: height == null
+                        ? const EdgeInsets.fromLTRB(16, 12, 16, 0)
+                        : baseInfoEdgeInsets.copyWith(bottom: 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: height == null
+                              ? Row(
+                                  children: [
+                                    Icon(
+                                      Icons.speed_sharp,
+                                      size: 16,
+                                      color:
+                                          context.colorScheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        appLocalizations.realtimeRate,
+                                        style: context.textTheme.titleSmall
+                                            ?.copyWith(
+                                              color: context
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : InfoHeader(
+                                  padding: EdgeInsets.zero,
+                                  info: Info(
+                                    label: appLocalizations.realtimeRate,
+                                    iconData: Icons.speed_sharp,
                                   ),
                                 ),
-                              ],
-                            )
-                          : InfoHeader(
-                              padding: EdgeInsets.zero,
-                              info: Info(
-                                label: appLocalizations.realtimeRate,
-                                iconData: Icons.speed_sharp,
-                              ),
-                            ),
+                        ),
+                        if (_showTotals || !showRates) ...[
+                          const SizedBox(width: 8),
+                          _LegendDot(
+                            color: downTint,
+                            label: appLocalizations.download,
+                          ),
+                          const SizedBox(width: 12),
+                          _LegendDot(
+                            color: upTint,
+                            label: appLocalizations.upload,
+                          ),
+                        ],
+                      ],
                     ),
-                    if (_showTotals || !showRates) ...[
-                      const SizedBox(width: 8),
-                      _LegendDot(
-                        color: kDashboardDownTint,
-                        label: appLocalizations.download,
+                  ),
+                  if (showRates)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        height == null ? 8 : 10,
+                        16,
+                        0,
                       ),
-                      const SizedBox(width: 12),
-                      _LegendDot(
-                        color: kDashboardUpTint,
-                        label: appLocalizations.upload,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _SpeedReadout(
+                              compact: height == null,
+                              label: appLocalizations.download,
+                              icon: Icons.south_rounded,
+                              value: last.down,
+                              color: downTint,
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: _SpeedReadout(
+                              compact: height == null,
+                              label: appLocalizations.upload,
+                              icon: Icons.north_rounded,
+                              value: last.up,
+                              color: upTint,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                      child: _DualLineChart(
+                        key: const ValueKey('network-speed-chart'),
+                        down: traffics.map((e) => e.down.toDouble()).toList(),
+                        up: traffics.map((e) => e.up.toDouble()).toList(),
+                        downColor: downTint,
+                        upColor: upTint,
+                      ),
+                    ),
+                  ),
+                  if (_showTotals) ...[
+                    const SizedBox(height: 4),
+                    Divider(
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: context.colorScheme.outlineVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _TotalStat(
+                              icon: Icons.south_rounded,
+                              color: downTint,
+                              label: appLocalizations.download,
+                              value: totalTraffic.down,
+                            ),
+                          ),
+                          const _StatDivider(),
+                          Expanded(
+                            child: _TotalStat(
+                              icon: Icons.north_rounded,
+                              color: upTint,
+                              label: appLocalizations.upload,
+                              value: totalTraffic.up,
+                            ),
+                          ),
+                          const _StatDivider(),
+                          const Expanded(child: _ConnectionsStat()),
+                          const _StatDivider(),
+                          const Expanded(child: _MemoryStat()),
+                        ],
+                      ),
+                    ),
                   ],
-                ),
+                ],
               ),
-              if (showRates)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    height == null ? 8 : 10,
-                    16,
-                    0,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _SpeedReadout(
-                          compact: height == null,
-                          label: appLocalizations.download,
-                          icon: Icons.south_rounded,
-                          value: last.down,
-                          color: kDashboardDownTint,
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: _SpeedReadout(
-                          compact: height == null,
-                          label: appLocalizations.upload,
-                          icon: Icons.north_rounded,
-                          value: last.up,
-                          color: kDashboardUpTint,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                  child: _DualLineChart(
-                    key: const ValueKey('network-speed-chart'),
-                    down: traffics.map((e) => e.down.toDouble()).toList(),
-                    up: traffics.map((e) => e.up.toDouble()).toList(),
-                  ),
-                ),
-              ),
-              if (_showTotals) ...[
-                const SizedBox(height: 4),
-                Divider(
-                  height: 1,
-                  indent: 16,
-                  endIndent: 16,
-                  color: context.colorScheme.outlineVariant.withValues(
-                    alpha: 0.5,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _TotalStat(
-                          icon: Icons.south_rounded,
-                          color: kDashboardDownTint,
-                          label: appLocalizations.download,
-                          value: totalTraffic.down,
-                        ),
-                      ),
-                      const _StatDivider(),
-                      Expanded(
-                        child: _TotalStat(
-                          icon: Icons.north_rounded,
-                          color: kDashboardUpTint,
-                          label: appLocalizations.upload,
-                          value: totalTraffic.up,
-                        ),
-                      ),
-                      const _StatDivider(),
-                      const Expanded(child: _ConnectionsStat()),
-                      const _StatDivider(),
-                      const Expanded(child: _MemoryStat()),
-                    ],
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -578,11 +600,40 @@ class _PlainStat extends StatelessWidget {
 
 /// Dual-series smoothed line chart (download in cyan, upload in purple)
 /// drawn on a shared scale, matching the prototype's two-line look.
+class _TelemetryDotGridPainter extends CustomPainter {
+  const _TelemetryDotGridPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    const step = 12.0;
+    for (var x = step * 0.5; x < size.width; x += step) {
+      for (var y = step * 0.5; y < size.height; y += step) {
+        canvas.drawCircle(Offset(x, y), 0.9, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TelemetryDotGridPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 class _DualLineChart extends StatelessWidget {
-  const _DualLineChart({super.key, required this.down, required this.up});
+  const _DualLineChart({
+    super.key,
+    required this.down,
+    required this.up,
+    required this.downColor,
+    required this.upColor,
+  });
 
   final List<double> down;
   final List<double> up;
+  final Color downColor;
+  final Color upColor;
 
   @override
   Widget build(BuildContext context) {
@@ -590,8 +641,8 @@ class _DualLineChart extends StatelessWidget {
       painter: _DualLineChartPainter(
         down: down,
         up: up,
-        downColor: kDashboardDownTint,
-        upColor: kDashboardUpTint,
+        downColor: downColor,
+        upColor: upColor,
         lineColor: context.colorScheme.outlineVariant,
       ),
       child: const SizedBox.expand(),

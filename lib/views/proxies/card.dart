@@ -39,12 +39,14 @@ class ProxyCard extends ConsumerWidget {
           delayTestPendingProvider(proxyName: proxy.name, testUrl: testUrl),
         );
         final l10n = context.appLocalizations;
+        final isTelemetry = BfClashAccent.of(context).isTelemetry;
         final onTap = pending ? null : () => _handleTestCurrentDelay(ref);
         if (pending) {
           return _DelayBadge(
             tooltip: l10n.delayTest,
             label: l10n.delayTesting,
             color: context.colorScheme.onSurfaceVariant,
+            isTelemetry: isTelemetry,
             icon: SizedBox(
               height: 14,
               width: 14,
@@ -62,6 +64,7 @@ class ProxyCard extends ConsumerWidget {
             tooltip: l10n.delayTest,
             label: l10n.delayTest,
             color: context.colorScheme.onSurfaceVariant,
+            isTelemetry: isTelemetry,
             icon: Icon(
               Icons.bolt,
               size: 14,
@@ -75,11 +78,14 @@ class ProxyCard extends ConsumerWidget {
           tooltip: delay > 0 ? l10n.delayTest : l10n.retry,
           label: delay > 0 ? '$delay ms' : l10n.retry,
           color: color,
-          icon: Icon(
-            delay > 0 ? Icons.bolt : Icons.refresh,
-            size: 14,
-            color: color,
-          ),
+          isTelemetry: isTelemetry,
+          icon: isTelemetry && delay > 0
+              ? _SignalStrengthBars(delay: delay, color: color)
+              : Icon(
+                  delay > 0 ? Icons.bolt : Icons.refresh,
+                  size: 14,
+                  color: color,
+                ),
           onTap: onTap,
         );
       },
@@ -87,10 +93,8 @@ class ProxyCard extends ConsumerWidget {
   }
 
   Widget _buildProxyNameText(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final nameColor = isDark ? const Color(0xFFC7D2FE) : null;
     final textStyle = context.textTheme.bodyMedium?.copyWith(
-      color: nameColor,
+      color: context.colorScheme.onSurface,
       fontWeight: FontWeight.w600,
     );
     if (type == ProxyCardType.min) {
@@ -185,20 +189,7 @@ class ProxyCard extends ConsumerWidget {
                       children: [
                         Flexible(
                           flex: 1,
-                          child: TooltipText(
-                            text: Text(
-                              proxy.type,
-                              maxLines: 1,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                overflow: TextOverflow.ellipsis,
-                                color: context
-                                    .textTheme
-                                    .bodySmall
-                                    ?.color
-                                    ?.opacity80,
-                              ),
-                            ),
-                          ),
+                          child: _ProxyTypeTag(type: proxy.type),
                         ),
                         delayText,
                       ],
@@ -264,6 +255,76 @@ class _ProxyComputedMark extends ConsumerWidget {
   }
 }
 
+class _ProxyTypeTag extends StatelessWidget {
+  const _ProxyTypeTag({required this.type});
+
+  final String type;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTelemetry = BfClashAccent.of(context).isTelemetry;
+    final colors = context.colorScheme;
+    final label = TooltipText(
+      text: Text(
+        type,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style:
+            (isTelemetry
+                    ? context.textTheme.labelSmall
+                    : context.textTheme.bodySmall)
+                ?.copyWith(
+                  overflow: TextOverflow.ellipsis,
+                  fontWeight: isTelemetry ? FontWeight.w600 : null,
+                  color: colors.onSurfaceVariant.opacity80,
+                ),
+      ),
+    );
+    if (!isTelemetry) return label;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.7)),
+      ),
+      child: label,
+    );
+  }
+}
+
+class _SignalStrengthBars extends StatelessWidget {
+  const _SignalStrengthBars({required this.delay, required this.color});
+
+  final int delay;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeBars = delay < 180 ? 4 : (delay < 350 ? 3 : 2);
+    final inactiveColor = context.colorScheme.outlineVariant;
+    return SizedBox(
+      width: 12,
+      height: 11,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 1; i <= 4; i++)
+            Container(
+              width: 2,
+              height: 2.0 + i * 2.1,
+              decoration: BoxDecoration(
+                color: i <= activeBars ? color : inactiveColor,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DelayBadge extends StatefulWidget {
   const _DelayBadge({
     required this.tooltip,
@@ -271,6 +332,7 @@ class _DelayBadge extends StatefulWidget {
     required this.color,
     required this.icon,
     required this.onTap,
+    this.isTelemetry = false,
   });
 
   final String tooltip;
@@ -278,6 +340,7 @@ class _DelayBadge extends StatefulWidget {
   final Color color;
   final Widget icon;
   final VoidCallback? onTap;
+  final bool isTelemetry;
 
   @override
   State<_DelayBadge> createState() => _DelayBadgeState();
@@ -315,7 +378,7 @@ class _DelayBadgeState extends State<_DelayBadge> {
             padding: const EdgeInsets.only(left: 8, right: 10),
             decoration: BoxDecoration(
               color: surface,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(widget.isTelemetry ? 6 : 999),
               border: Border.all(
                 color: widget.color.withValues(alpha: hovered ? 0.7 : 0.4),
               ),
@@ -333,6 +396,7 @@ class _DelayBadgeState extends State<_DelayBadge> {
                     style: context.textTheme.labelSmall?.copyWith(
                       color: widget.color,
                       fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),

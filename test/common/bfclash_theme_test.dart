@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('restores the BfClash theme presets', () {
     expect(bfclashThemePresets.map((preset) => preset.id), [
+      'carbon',
+      'amber',
+      'glacier',
       'party',
       'gemini',
       'slate',
@@ -58,5 +61,52 @@ void main() {
     );
     expect(scheme.brightness, Brightness.light);
     expect(bfclashThemePresetFor(const Color(0xFF00FF00)), isNull);
+  });
+
+  test('telemetry presets configure distinct dark and light palettes', () {
+    final carbonDark = buildBfClashColorScheme(
+      color: const Color(bfclashCarbonColor),
+      brightness: Brightness.dark,
+      variant: DynamicSchemeVariant.content,
+    );
+    expect(carbonDark.primary, const Color(0xFF10B981));
+    expect(carbonDark.surface, const Color(0xFF0B0E11));
+    expect(carbonDark.surfaceContainerLow, const Color(0xFF12171D));
+
+    final amberDark = buildBfClashColorScheme(
+      color: const Color(bfclashAmberColor),
+      brightness: Brightness.dark,
+      variant: DynamicSchemeVariant.content,
+    );
+    expect(amberDark.primary, const Color(0xFFF59E0B));
+    expect(amberDark.surface, const Color(0xFF14110E));
+    expect(amberDark.surfaceContainerLow, const Color(0xFF1F1A15));
+
+    final glacierLight = buildBfClashColorScheme(
+      color: const Color(bfclashGlacierColor),
+      brightness: Brightness.light,
+      variant: DynamicSchemeVariant.content,
+    );
+    expect(glacierLight.primary, const Color(0xFF0E7490));
+    expect(glacierLight.surface, const Color(0xFFD8E3EE));
+    expect(glacierLight.surfaceContainerLow, const Color(0xFFFFFFFF));
+
+    final glacierDarkAccent = buildBfClashAccent(
+      color: const Color(bfclashGlacierColor),
+      brightness: Brightness.dark,
+    );
+    expect(glacierDarkAccent.isTelemetry, isTrue);
+    expect(glacierDarkAccent.preservePresetSurfaces, isTrue);
+
+    final glacierLightAccent = buildBfClashAccent(
+      color: const Color(bfclashGlacierColor),
+      brightness: Brightness.light,
+    );
+    expect(glacierLightAccent.isTelemetry, isTrue);
+    expect(glacierLightAccent.darkContrastSidebar, isTrue);
+    expect(glacierLightAccent.sidebarBackground, const Color(0xFF0F172A));
+    expect(glacierLightAccent.downTint, const Color(0xFF0284C7));
+    expect(glacierLightAccent.upTint, const Color(0xFF4F46E5));
+    expect(glacierLightAccent.topStripColor, const Color(0xFF0E7490));
   });
 }

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+const bfclashCarbonColor = 0xFF10B981;
+const bfclashAmberColor = 0xFFD97706;
+const bfclashGlacierColor = 0xFF0E7490;
 const bfclashPartyColor = 0xFF6366F1;
 const bfclashGeminiColor = 0xFF818CF8;
 const bfclashSlateColor = 0xFF94A3B8;
@@ -40,6 +43,28 @@ const bfclashIndigoTint = BfClashThemeTint(
   secondaryContainer: Color(0xFF272147),
 );
 
+class BfClashLightTint {
+  const BfClashLightTint({
+    required this.container,
+    required this.containerHigh,
+    required this.containerHighest,
+    required this.outlineVariant,
+    required this.secondaryContainer,
+    required this.onSecondaryContainer,
+    this.sidebarBackground,
+    this.darkContrastSidebar = false,
+  });
+
+  final Color container;
+  final Color containerHigh;
+  final Color containerHighest;
+  final Color outlineVariant;
+  final Color secondaryContainer;
+  final Color onSecondaryContainer;
+  final Color? sidebarBackground;
+  final bool darkContrastSidebar;
+}
+
 /// 主题装饰 token。
 ///
 /// 过去各 widget 用 `primary == 0xFF818CF8` 判断是否启用渐变装饰，
@@ -50,12 +75,26 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     required this.aurora,
     required this.accent,
     required this.softLabel,
+    this.isTelemetry = false,
+    this.preservePresetSurfaces = false,
+    this.downTint,
+    this.upTint,
+    this.topStripColor,
+    this.sidebarBackground,
+    this.darkContrastSidebar = false,
   });
 
   const BfClashAccent.fallback()
     : aurora = null,
       accent = null,
-      softLabel = const Color(0xFFA5B4FC);
+      softLabel = const Color(0xFFA5B4FC),
+      isTelemetry = false,
+      preservePresetSurfaces = false,
+      downTint = null,
+      upTint = null,
+      topStripColor = null,
+      sidebarBackground = null,
+      darkContrastSidebar = false;
 
   /// 标题、主数值使用的三色极光渐变；null 表示该主题不启用渐变文字。
   final List<Color>? aurora;
@@ -65,6 +104,14 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
 
   /// 单位、副标题等说明性文字的柔和色。
   final Color softLabel;
+
+  final bool isTelemetry;
+  final bool preservePresetSurfaces;
+  final Color? downTint;
+  final Color? upTint;
+  final Color? topStripColor;
+  final Color? sidebarBackground;
+  final bool darkContrastSidebar;
 
   bool get enabled => aurora != null;
 
@@ -83,11 +130,26 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     List<Color>? aurora,
     List<Color>? accent,
     Color? softLabel,
+    bool? isTelemetry,
+    bool? preservePresetSurfaces,
+    Color? downTint,
+    Color? upTint,
+    Color? topStripColor,
+    Color? sidebarBackground,
+    bool? darkContrastSidebar,
   }) {
     return BfClashAccent(
       aurora: aurora ?? this.aurora,
       accent: accent ?? this.accent,
       softLabel: softLabel ?? this.softLabel,
+      isTelemetry: isTelemetry ?? this.isTelemetry,
+      preservePresetSurfaces:
+          preservePresetSurfaces ?? this.preservePresetSurfaces,
+      downTint: downTint ?? this.downTint,
+      upTint: upTint ?? this.upTint,
+      topStripColor: topStripColor ?? this.topStripColor,
+      sidebarBackground: sidebarBackground ?? this.sidebarBackground,
+      darkContrastSidebar: darkContrastSidebar ?? this.darkContrastSidebar,
     );
   }
 
@@ -98,6 +160,21 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       aurora: t < 0.5 ? aurora : other.aurora,
       accent: t < 0.5 ? accent : other.accent,
       softLabel: Color.lerp(softLabel, other.softLabel, t) ?? softLabel,
+      isTelemetry: t < 0.5 ? isTelemetry : other.isTelemetry,
+      preservePresetSurfaces: t < 0.5
+          ? preservePresetSurfaces
+          : other.preservePresetSurfaces,
+      downTint: Color.lerp(downTint, other.downTint, t),
+      upTint: Color.lerp(upTint, other.upTint, t),
+      topStripColor: Color.lerp(topStripColor, other.topStripColor, t),
+      sidebarBackground: Color.lerp(
+        sidebarBackground,
+        other.sidebarBackground,
+        t,
+      ),
+      darkContrastSidebar: t < 0.5
+          ? darkContrastSidebar
+          : other.darkContrastSidebar,
     );
   }
 }
@@ -117,6 +194,14 @@ class BfClashThemePreset {
     required this.cardLight,
     required this.borderLight,
     this.darkTint,
+    this.lightTint,
+    this.isTelemetry = false,
+    this.downTintDark,
+    this.upTintDark,
+    this.downTintLight,
+    this.upTintLight,
+    this.topStripDark,
+    this.topStripLight,
     this.aurora,
     this.accent,
     this.textPrimaryDark = const Color(0xFFEDE9FE),
@@ -139,6 +224,15 @@ class BfClashThemePreset {
 
   /// 深色模式层级容器色；null 表示使用中性插值层级。
   final BfClashThemeTint? darkTint;
+
+  final BfClashLightTint? lightTint;
+  final bool isTelemetry;
+  final Color? downTintDark;
+  final Color? upTintDark;
+  final Color? downTintLight;
+  final Color? upTintLight;
+  final Color? topStripDark;
+  final Color? topStripLight;
 
   /// 标题三色极光渐变；null 表示该主题不启用渐变装饰。
   final List<Color>? aurora;
@@ -167,6 +261,123 @@ class BfClashThemePreset {
 }
 
 const bfclashThemePresets = <BfClashThemePreset>[
+  BfClashThemePreset(
+    id: 'carbon',
+    name: 'Carbon',
+    subtitle: '碳黑示波 · 钛银机械',
+    selectionValue: bfclashCarbonColor,
+    isTelemetry: true,
+    darkTint: BfClashThemeTint(
+      container: Color(0xFF0E1217),
+      containerHigh: Color(0xFF1A212B),
+      containerHighest: Color(0xFF222B35),
+      outlineVariant: Color(0xFF222B35),
+      secondaryContainer: Color(0xFF0D2820),
+    ),
+    lightTint: BfClashLightTint(
+      container: Color(0xFFEDF1F5),
+      containerHigh: Color(0xFFEBF0F5),
+      containerHighest: Color(0xFFC6D0DC),
+      outlineVariant: Color(0xFFC6D0DC),
+      secondaryContainer: Color(0xFFDCE4EC),
+      onSecondaryContainer: Color(0xFF0F172A),
+      sidebarBackground: Color(0xFFD8DFE7),
+    ),
+    downTintDark: Color(0xFF10B981),
+    upTintDark: Color(0xFF94A3B8),
+    downTintLight: Color(0xFF0891B2),
+    upTintLight: Color(0xFF64748B),
+    textPrimaryDark: Color(0xFFF1F5F9),
+    textSecondaryDark: Color(0xFF8A99AD),
+    textTertiaryDark: Color(0xFF64748B),
+    primaryDark: Color(0xFF10B981),
+    backgroundDark: Color(0xFF0B0E11),
+    cardDark: Color(0xFF12171D),
+    borderDark: Color(0xFF222B35),
+    primaryLight: Color(0xFF111827),
+    backgroundLight: Color(0xFFE2E7EC),
+    cardLight: Color(0xFFF8FAFC),
+    borderLight: Color(0xFFC6D0DC),
+  ),
+  BfClashThemePreset(
+    id: 'amber',
+    name: 'Amber',
+    subtitle: '黑金暖珀 · 暖砂墨绿',
+    selectionValue: bfclashAmberColor,
+    isTelemetry: true,
+    darkTint: BfClashThemeTint(
+      container: Color(0xFF181410),
+      containerHigh: Color(0xFF2A231C),
+      containerHighest: Color(0xFF382E24),
+      outlineVariant: Color(0xFF382E24),
+      secondaryContainer: Color(0xFF33240C),
+    ),
+    lightTint: BfClashLightTint(
+      container: Color(0xFFF4F1EA),
+      containerHigh: Color(0xFFEFECE4),
+      containerHighest: Color(0xFFD5CFC2),
+      outlineVariant: Color(0xFFD5CFC2),
+      secondaryContainer: Color(0xFFDCECE9),
+      onSecondaryContainer: Color(0xFF115E59),
+      sidebarBackground: Color(0xFFE4E0D6),
+    ),
+    downTintDark: Color(0xFFFBBF24),
+    upTintDark: Color(0xFFFB923C),
+    downTintLight: Color(0xFF0F766E),
+    upTintLight: Color(0xFFB45309),
+    textPrimaryDark: Color(0xFFFAF4E8),
+    textSecondaryDark: Color(0xFFB8A68E),
+    textTertiaryDark: Color(0xFF8C7B65),
+    primaryDark: Color(0xFFF59E0B),
+    backgroundDark: Color(0xFF14110E),
+    cardDark: Color(0xFF1F1A15),
+    borderDark: Color(0xFF382E24),
+    primaryLight: Color(0xFF115E59),
+    backgroundLight: Color(0xFFEDEAE2),
+    cardLight: Color(0xFFFAF8F3),
+    borderLight: Color(0xFFD5CFC2),
+  ),
+  BfClashThemePreset(
+    id: 'glacier',
+    name: 'Glacier',
+    subtitle: '深海舰桥 · 冰川电青',
+    selectionValue: bfclashGlacierColor,
+    isTelemetry: true,
+    darkTint: BfClashThemeTint(
+      container: Color(0xFF0A1522),
+      containerHigh: Color(0xFF14263B),
+      containerHighest: Color(0xFF1D334A),
+      outlineVariant: Color(0xFF1D334A),
+      secondaryContainer: Color(0xFF0A2E3D),
+    ),
+    lightTint: BfClashLightTint(
+      container: Color(0xFFF8FAFC),
+      containerHigh: Color(0xFFEDF4FA),
+      containerHighest: Color(0xFFB8C9DA),
+      outlineVariant: Color(0xFFB8C9DA),
+      secondaryContainer: Color(0xFFCCFBF1),
+      onSecondaryContainer: Color(0xFF0E7490),
+      sidebarBackground: Color(0xFF0F172A),
+      darkContrastSidebar: true,
+    ),
+    downTintDark: Color(0xFF38BDF8),
+    upTintDark: Color(0xFF60A5FA),
+    downTintLight: Color(0xFF0284C7),
+    upTintLight: Color(0xFF4F46E5),
+    topStripDark: Color(0xFF06B6D4),
+    topStripLight: Color(0xFF0E7490),
+    textPrimaryDark: Color(0xFFE6F4FE),
+    textSecondaryDark: Color(0xFF8BB0CE),
+    textTertiaryDark: Color(0xFF6488A8),
+    primaryDark: Color(0xFF06B6D4),
+    backgroundDark: Color(0xFF071019),
+    cardDark: Color(0xFF0E1B2A),
+    borderDark: Color(0xFF1D334A),
+    primaryLight: Color(0xFF0E7490),
+    backgroundLight: Color(0xFFD8E3EE),
+    cardLight: Color(0xFFFFFFFF),
+    borderLight: Color(0xFFB8C9DA),
+  ),
   BfClashThemePreset(
     id: 'party',
     name: 'Party',
@@ -376,27 +587,47 @@ ColorScheme buildBfClashColorScheme({
   final border = preset.border(brightness);
   final primary = preset.primary(brightness);
   final tint = brightness == Brightness.dark ? preset.darkTint : null;
+  final lightTint = brightness == Brightness.light ? preset.lightTint : null;
+  final onPrimary =
+      ThemeData.estimateBrightnessForColor(primary) == Brightness.light
+      ? const Color(0xFF0B0E11)
+      : Colors.white;
   return ColorScheme.fromSeed(
     seedColor: primary,
     brightness: brightness,
     dynamicSchemeVariant: variant,
   ).copyWith(
     primary: primary,
+    onPrimary: onPrimary,
     surface: background,
     surfaceContainerLowest: background,
-    // 浅色模式也掺入少量主色，避免所有主题都退化成同一片纯白。
-    surfaceContainerLow: brightness == Brightness.light
+    surfaceContainerLow: lightTint != null
+        ? card
+        : brightness == Brightness.light
         ? Color.lerp(card, primary, 0.03)
         : card,
-    surfaceContainer: tint?.container ?? Color.lerp(background, card, 0.72),
-    surfaceContainerHigh: tint?.containerHigh ?? Color.lerp(card, border, 0.22),
-    surfaceContainerHighest: tint?.containerHighest ?? border,
+    surfaceContainer:
+        tint?.container ??
+        lightTint?.container ??
+        Color.lerp(background, card, 0.72),
+    surfaceContainerHigh:
+        tint?.containerHigh ??
+        lightTint?.containerHigh ??
+        Color.lerp(card, border, 0.22),
+    surfaceContainerHighest:
+        tint?.containerHighest ?? lightTint?.containerHighest ?? border,
     outline: border,
-    outlineVariant: tint?.outlineVariant ?? border.withValues(alpha: 0.72),
+    outlineVariant:
+        tint?.outlineVariant ??
+        lightTint?.outlineVariant ??
+        border.withValues(alpha: 0.72),
     onSurface: tint != null ? preset.textPrimaryDark : null,
     onSurfaceVariant: tint != null ? preset.textSecondaryDark : null,
-    secondaryContainer: tint?.secondaryContainer,
-    onSecondaryContainer: tint != null ? preset.textSecondaryDark : null,
+    secondaryContainer:
+        tint?.secondaryContainer ?? lightTint?.secondaryContainer,
+    onSecondaryContainer: tint != null
+        ? preset.textSecondaryDark
+        : lightTint?.onSecondaryContainer,
   );
 }
 
@@ -443,12 +674,36 @@ BfClashAccent buildBfClashAccent({
   required Brightness brightness,
 }) {
   final preset = bfclashThemePresetFor(color);
-  if (preset == null || brightness != Brightness.dark) {
+  if (preset == null) {
     return const BfClashAccent.fallback();
+  }
+  if (brightness != Brightness.dark) {
+    if (!preset.isTelemetry) {
+      return const BfClashAccent.fallback();
+    }
+    return BfClashAccent(
+      aurora: null,
+      accent: null,
+      softLabel: preset.primaryLight,
+      isTelemetry: true,
+      downTint: preset.downTintLight,
+      upTint: preset.upTintLight,
+      topStripColor: preset.topStripLight,
+      sidebarBackground: preset.lightTint?.sidebarBackground,
+      darkContrastSidebar: preset.lightTint?.darkContrastSidebar ?? false,
+    );
   }
   return BfClashAccent(
     aurora: preset.aurora,
     accent: preset.accent,
     softLabel: preset.textSecondaryDark,
+    isTelemetry: preset.isTelemetry,
+    preservePresetSurfaces: preset.darkTint != null,
+    downTint: preset.downTintDark,
+    upTint: preset.upTintDark,
+    topStripColor: preset.topStripDark,
+    sidebarBackground: preset.isTelemetry
+        ? Color.lerp(preset.backgroundDark, Colors.black, 0.28)
+        : null,
   );
 }
