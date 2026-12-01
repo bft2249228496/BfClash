@@ -30,7 +30,10 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
     final description = navigationItem.label.description;
     return ListItem.open(
-      leading: navigationItem.icon,
+      leading: IconTheme.merge(
+        data: IconThemeData(color: context.colorScheme.primary),
+        child: navigationItem.icon,
+      ),
       title: Text(navigationItem.label.label),
       subtitle: description != null ? Text(description) : null,
       widget: navigationItem.builder(context),
@@ -139,7 +142,7 @@ class _TailscaleItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.hub_outlined),
+      leading: Icon(Icons.hub_outlined, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.tailnetTitle),
       subtitle: Text(context.appLocalizations.tailnetDesc),
       widget: const TailscaleView(),
@@ -153,7 +156,7 @@ class _ThemeItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.style),
+      leading: Icon(Icons.style, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.theme),
       subtitle: Text(context.appLocalizations.themeDesc),
       widget: const ThemeView(),
@@ -167,7 +170,7 @@ class _BackupItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.cloud_sync),
+      leading: Icon(Icons.cloud_sync, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.backupAndRestore),
       subtitle: Text(context.appLocalizations.backupAndRestoreDesc),
       widget: const BackupAndRestore(),
@@ -181,7 +184,7 @@ class _HotkeyItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.keyboard),
+      leading: Icon(Icons.keyboard, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.hotkeyManagement),
       subtitle: Text(context.appLocalizations.hotkeyManagementDesc),
       widget: const HotKeyView(),
@@ -195,7 +198,7 @@ class _LoopbackItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem(
-      leading: const Icon(Icons.lock),
+      leading: Icon(Icons.lock, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.loopback),
       subtitle: Text(context.appLocalizations.loopbackDesc),
       onTap: () => globalState.safeRun<void>(launchLoopbackTool),
@@ -209,7 +212,7 @@ class _AccessItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.view_list),
+      leading: Icon(Icons.view_list, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.accessControl),
       subtitle: Text(context.appLocalizations.accessControlDesc),
       widget: const AccessView(),
@@ -223,7 +226,7 @@ class _ConfigItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.edit),
+      leading: Icon(Icons.edit, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.basicConfig),
       subtitle: Text(context.appLocalizations.basicConfigDesc),
       widget: const ConfigView(),
@@ -237,7 +240,7 @@ class _AdvancedConfigItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.build),
+      leading: Icon(Icons.build, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.advancedConfig),
       subtitle: Text(context.appLocalizations.advancedConfigDesc),
       widget: const AdvancedConfigView(),
@@ -251,7 +254,7 @@ class _SettingItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.settings),
+      leading: Icon(Icons.settings, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.application),
       subtitle: Text(context.appLocalizations.applicationDesc),
       widget: const ApplicationSettingView(),
@@ -265,7 +268,7 @@ class _DisclaimerItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ListItem(
-      leading: const Icon(Icons.gavel),
+      leading: Icon(Icons.gavel, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.disclaimer),
       onTap: () async {
         final isDisclaimerAccepted = await dialogs.showDisclaimer();
@@ -283,7 +286,7 @@ class _InfoItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.info),
+      leading: Icon(Icons.info, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.about),
       widget: const AboutView(),
     );
@@ -296,7 +299,7 @@ class _DeveloperItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem.open(
-      leading: const Icon(Icons.developer_board),
+      leading: Icon(Icons.developer_board, color: context.colorScheme.primary),
       title: Text(context.appLocalizations.developerMode),
       widget: const DeveloperView(),
     );

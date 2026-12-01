@@ -14,6 +14,7 @@ import 'package:bfclash/views/dashboard/widgets/quick_options.dart';
 import 'package:bfclash/views/desktop_dashboard.dart';
 import 'package:bfclash/views/navigation.dart';
 import 'package:bfclash/views/proxies/tab.dart';
+import 'package:bfclash/views/tools.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -410,7 +411,8 @@ void main() {
             );
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
-            expect(find.text('HYSTERIA2'), findsOneWidget);
+            expect(find.text('HY2'), findsOneWidget);
+            expect(find.text('Hysteria2'), findsNothing);
             expect(find.text('TROJAN'), findsOneWidget);
             expect(find.text('SS'), findsOneWidget);
 
@@ -426,4 +428,58 @@ void main() {
       }
     }
   }
+
+  testWidgets('ToolsView aligns all leading icons with theme primary color', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = const Size(420, 900);
+
+    final theme = _telemetryTheme(
+      colorValue: bfclashAmberColor,
+      brightness: Brightness.dark,
+      isDesktop: false,
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          locale: const Locale('zh', 'CN'),
+          includeNavigatorKey: false,
+          theme: theme,
+          child: const ToolsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final iconData in [
+      Icons.hub,
+      Icons.hub_outlined,
+      Icons.language_outlined,
+      Icons.style,
+      Icons.cloud_sync,
+      Icons.edit,
+      Icons.build,
+      Icons.settings,
+    ]) {
+      final finder = find.byIcon(iconData);
+      if (finder.evaluate().isNotEmpty) {
+        final icon = tester.widget<Icon>(finder.first);
+        expect(
+          icon.color,
+          theme.colorScheme.primary,
+          reason: '$iconData should match theme primary color',
+        );
+      }
+    }
+  });
 }

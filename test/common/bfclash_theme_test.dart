@@ -129,4 +129,54 @@ void main() {
     expect(glacierLightAccent.topStripColor, const Color(0xFF0E7490));
     expect(glacierLightAccent.statusGood, const Color(0xFF059669));
   });
+
+  test(
+    'all presets and custom colors enable telemetry styling and preserve dark surfaces',
+    () {
+      for (final preset in bfclashThemePresets) {
+        for (final brightness in Brightness.values) {
+          final accent = buildBfClashAccent(
+            color: preset.selectionColor,
+            brightness: brightness,
+          );
+          final scheme = buildBfClashColorScheme(
+            color: preset.selectionColor,
+            brightness: brightness,
+            variant: DynamicSchemeVariant.content,
+          );
+          expect(
+            accent.isTelemetry,
+            isTrue,
+            reason: '${preset.id} $brightness',
+          );
+          expect(
+            accent.downTint,
+            isNotNull,
+            reason: '${preset.id} $brightness',
+          );
+          expect(
+            accent.statusGood,
+            isNotNull,
+            reason: '${preset.id} $brightness',
+          );
+          expect(scheme.primaryContainer, scheme.primary);
+          expect(scheme.onPrimaryContainer, scheme.onPrimary);
+          if (brightness == Brightness.dark) {
+            expect(
+              accent.preservePresetSurfaces,
+              isTrue,
+              reason: '${preset.id} dark should preserve preset surfaces',
+            );
+          }
+        }
+      }
+
+      final customAccent = buildBfClashAccent(
+        color: const Color(0xFF00FF00),
+        brightness: Brightness.dark,
+      );
+      expect(customAccent.isTelemetry, isTrue);
+      expect(customAccent.downTint, const Color(0xFF00FF00));
+    },
+  );
 }

@@ -259,6 +259,9 @@ class _ProxyDesc extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final desc = ref.watch(proxyDescProvider(proxy));
+    if (BfClashAccent.of(context).isTelemetry && desc == proxy.type) {
+      return const SizedBox.shrink();
+    }
     return EmojiText(
       desc,
       overflow: TextOverflow.ellipsis,
@@ -301,13 +304,34 @@ class _ProxyTypeTag extends StatelessWidget {
 
   final String type;
 
+  static String _shortProtocol(String raw) {
+    final normalized = raw.trim().toLowerCase().replaceAll(
+      RegExp(r'[\s_-]+'),
+      '',
+    );
+    return switch (normalized) {
+      'hysteria2' => 'HY2',
+      'hysteria' => 'HY',
+      'shadowsocks' => 'SS',
+      'shadowsocksr' => 'SSR',
+      'shadowtls' => 'STLS',
+      'wireguard' => 'WG',
+      'urltest' => 'AUTO',
+      'loadbalance' => 'LB',
+      'selector' => 'SELECT',
+      'compatible' => 'COMPAT',
+      _ => raw.trim().toUpperCase(),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final isTelemetry = BfClashAccent.of(context).isTelemetry;
     final colors = context.colorScheme;
+    final displayText = isTelemetry ? _shortProtocol(type) : type;
     final label = TooltipText(
       text: Text(
-        isTelemetry ? type.toUpperCase() : type,
+        displayText,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style:
@@ -315,22 +339,28 @@ class _ProxyTypeTag extends StatelessWidget {
                     ? context.textTheme.labelSmall
                     : context.textTheme.bodySmall)
                 ?.copyWith(
+                  fontSize: isTelemetry ? 10.5 : null,
                   overflow: TextOverflow.ellipsis,
-                  fontWeight: isTelemetry ? FontWeight.w600 : null,
-                  letterSpacing: isTelemetry ? 0.3 : null,
+                  fontWeight: isTelemetry ? FontWeight.w700 : null,
+                  letterSpacing: isTelemetry ? 0.2 : null,
                   color: colors.onSurfaceVariant.opacity80,
                 ),
       ),
     );
     if (!isTelemetry) return label;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.7)),
+    return Tooltip(
+      message: type,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            color: colors.outlineVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        child: label,
       ),
-      child: label,
     );
   }
 }
@@ -417,7 +447,9 @@ class _DelayBadgeState extends State<_DelayBadge> {
           onTap: widget.onTap,
           child: Container(
             height: 26,
-            padding: const EdgeInsets.only(left: 8, right: 10),
+            padding: widget.isTelemetry
+                ? const EdgeInsets.only(left: 6, right: 8)
+                : const EdgeInsets.only(left: 8, right: 10),
             decoration: BoxDecoration(
               color: surface,
               borderRadius: BorderRadius.circular(widget.isTelemetry ? 6 : 999),

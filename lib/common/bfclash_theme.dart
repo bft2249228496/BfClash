@@ -404,6 +404,10 @@ const bfclashThemePresets = <BfClashThemePreset>[
     darkTint: bfclashIndigoTint,
     aurora: [Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFFE879F9)],
     accent: [Color(0xFF818CF8), Color(0xFFC084FC)],
+    downTintDark: Color(0xFF38BDF8),
+    upTintDark: Color(0xFFC084FC),
+    downTintLight: Color(0xFF4F46E5),
+    upTintLight: Color(0xFF9333EA),
     primaryDark: Color(0xFF818CF8),
     backgroundDark: Color(0xFF0B0C10),
     cardDark: Color(0xFF151620),
@@ -421,6 +425,10 @@ const bfclashThemePresets = <BfClashThemePreset>[
     darkTint: bfclashIndigoTint,
     aurora: [Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFFE879F9)],
     accent: [Color(0xFF818CF8), Color(0xFFC084FC)],
+    downTintDark: Color(0xFF38BDF8),
+    upTintDark: Color(0xFFC084FC),
+    downTintLight: Color(0xFF4F46E5),
+    upTintLight: Color(0xFF7C3AED),
     primaryDark: Color(0xFF818CF8),
     backgroundDark: Color(0xFF0B0F19),
     cardDark: Color(0xFF111827),
@@ -435,6 +443,13 @@ const bfclashThemePresets = <BfClashThemePreset>[
     name: 'Slate',
     subtitle: '极客石墨',
     selectionValue: bfclashSlateColor,
+    downTintDark: Color(0xFF94A3B8),
+    upTintDark: Color(0xFF64748B),
+    downTintLight: Color(0xFF334155),
+    upTintLight: Color(0xFF64748B),
+    textPrimaryDark: Color(0xFFF1F5F9),
+    textSecondaryDark: Color(0xFF94A3B8),
+    textTertiaryDark: Color(0xFF64748B),
     primaryDark: Color(0xFFCBD5E1),
     backgroundDark: Color(0xFF0F172A),
     cardDark: Color(0xFF1E293B),
@@ -442,13 +457,20 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFF475569),
     backgroundLight: Color(0xFFF8FAFC),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFE2E8F0),
+    borderLight: Color(0xFFCBD5E1),
   ),
   BfClashThemePreset(
     id: 'dracula',
     name: 'Dracula',
     subtitle: '霓虹暗紫',
     selectionValue: bfclashDraculaColor,
+    downTintDark: Color(0xFFC084FC),
+    upTintDark: Color(0xFF38BDF8),
+    downTintLight: Color(0xFF9333EA),
+    upTintLight: Color(0xFF0284C7),
+    textPrimaryDark: Color(0xFFF5F3FF),
+    textSecondaryDark: Color(0xFFC4B5FD),
+    textTertiaryDark: Color(0xFF8B7DB8),
     primaryDark: Color(0xFFC084FC),
     backgroundDark: Color(0xFF140D24),
     cardDark: Color(0xFF22173B),
@@ -456,13 +478,20 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFF9333EA),
     backgroundLight: Color(0xFFFAF5FF),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFF3E8FF),
+    borderLight: Color(0xFFDDD6FE),
   ),
   BfClashThemePreset(
     id: 'sakura',
     name: 'Sakura',
     subtitle: '柔和樱霞',
     selectionValue: bfclashSakuraColor,
+    downTintDark: Color(0xFFFB7185),
+    upTintDark: Color(0xFFF472B6),
+    downTintLight: Color(0xFFE11D48),
+    upTintLight: Color(0xFF9333EA),
+    textPrimaryDark: Color(0xFFFFF1F2),
+    textSecondaryDark: Color(0xFFFDA4AF),
+    textTertiaryDark: Color(0xFFB37384),
     primaryDark: Color(0xFFFB7185),
     backgroundDark: Color(0xFF1F0C16),
     cardDark: Color(0xFF2F1322),
@@ -470,13 +499,20 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFFE11D48),
     backgroundLight: Color(0xFFFFF1F2),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFFFE4E6),
+    borderLight: Color(0xFFFECDD3),
   ),
   BfClashThemePreset(
     id: 'sunset',
     name: 'Sunset',
     subtitle: '落日暖橘',
     selectionValue: bfclashSunsetColor,
+    downTintDark: Color(0xFFFB923C),
+    upTintDark: Color(0xFFFACC15),
+    downTintLight: Color(0xFFEA580C),
+    upTintLight: Color(0xFFD97706),
+    textPrimaryDark: Color(0xFFFFF7ED),
+    textSecondaryDark: Color(0xFFFDBA74),
+    textTertiaryDark: Color(0xFFB08463),
     primaryDark: Color(0xFFFB923C),
     backgroundDark: Color(0xFF1C1209),
     cardDark: Color(0xFF2D1A0B),
@@ -484,13 +520,20 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFFEA580C),
     backgroundLight: Color(0xFFFFF7ED),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFFFEDD5),
+    borderLight: Color(0xFFFED7AA),
   ),
   BfClashThemePreset(
     id: 'ocean',
     name: 'Ocean',
     subtitle: '清透海盐',
     selectionValue: bfclashOceanColor,
+    downTintDark: Color(0xFF38BDF8),
+    upTintDark: Color(0xFF818CF8),
+    downTintLight: Color(0xFF0284C7),
+    upTintLight: Color(0xFF4F46E5),
+    textPrimaryDark: Color(0xFFF0F9FF),
+    textSecondaryDark: Color(0xFF7DD3FC),
+    textTertiaryDark: Color(0xFF5D8AA8),
     primaryDark: Color(0xFF38BDF8),
     backgroundDark: Color(0xFF061626),
     cardDark: Color(0xFF0C243C),
@@ -498,7 +541,7 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFF0284C7),
     backgroundLight: Color(0xFFF0F9FF),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFE0F2FE),
+    borderLight: Color(0xFFBAE6FD),
   ),
   BfClashThemePreset(
     id: 'obsidian',
@@ -514,6 +557,10 @@ const bfclashThemePresets = <BfClashThemePreset>[
     ),
     aurora: [Color(0xFF5EEAD4), Color(0xFF818CF8), Color(0xFFE879F9)],
     accent: [Color(0xFF5EEAD4), Color(0xFFA78BFA)],
+    downTintDark: Color(0xFF5EEAD4),
+    upTintDark: Color(0xFFA78BFA),
+    downTintLight: Color(0xFF0D9488),
+    upTintLight: Color(0xFF6366F1),
     textPrimaryDark: Color(0xFFE6FBF7),
     textSecondaryDark: Color(0xFF8FD9CF),
     textTertiaryDark: Color(0xFF6BA8A1),
@@ -524,7 +571,7 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFF0D9488),
     backgroundLight: Color(0xFFF0FDFA),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFCCFBF1),
+    borderLight: Color(0xFF99F6E4),
   ),
   BfClashThemePreset(
     id: 'ember',
@@ -540,6 +587,10 @@ const bfclashThemePresets = <BfClashThemePreset>[
     ),
     aurora: [Color(0xFFF59E0B), Color(0xFFFB923C), Color(0xFFFB7185)],
     accent: [Color(0xFFF59E0B), Color(0xFFFB7185)],
+    downTintDark: Color(0xFFF59E0B),
+    upTintDark: Color(0xFFFB7185),
+    downTintLight: Color(0xFFB45309),
+    upTintLight: Color(0xFFE11D48),
     textPrimaryDark: Color(0xFFFDF0DC),
     textSecondaryDark: Color(0xFFC9A882),
     textTertiaryDark: Color(0xFF9C7D5E),
@@ -550,7 +601,7 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFFB45309),
     backgroundLight: Color(0xFFFFFBED),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFFEF3C7),
+    borderLight: Color(0xFFFDE68A),
   ),
   BfClashThemePreset(
     id: 'neon',
@@ -566,6 +617,10 @@ const bfclashThemePresets = <BfClashThemePreset>[
     ),
     aurora: [Color(0xFF22D3EE), Color(0xFF06B6D4), Color(0xFFA78BFA)],
     accent: [Color(0xFF06B6D4), Color(0xFFA78BFA)],
+    downTintDark: Color(0xFF22D3EE),
+    upTintDark: Color(0xFFA78BFA),
+    downTintLight: Color(0xFF0891B2),
+    upTintLight: Color(0xFF7C3AED),
     textPrimaryDark: Color(0xFFE0F7FB),
     textSecondaryDark: Color(0xFF8FCBD6),
     textTertiaryDark: Color(0xFF6FA3AE),
@@ -576,7 +631,7 @@ const bfclashThemePresets = <BfClashThemePreset>[
     primaryLight: Color(0xFF0891B2),
     backgroundLight: Color(0xFFECFEFF),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFCFFAFE),
+    borderLight: Color(0xFFA5F3FC),
   ),
 ];
 
@@ -594,10 +649,20 @@ ColorScheme buildBfClashColorScheme({
 }) {
   final preset = bfclashThemePresetFor(color);
   if (preset == null) {
-    return ColorScheme.fromSeed(
+    final seedScheme = ColorScheme.fromSeed(
       seedColor: color,
       brightness: brightness,
       dynamicSchemeVariant: variant,
+    );
+    final customOnPrimary =
+        ThemeData.estimateBrightnessForColor(seedScheme.primary) ==
+            Brightness.light
+        ? const Color(0xFF0B0E11)
+        : Colors.white;
+    return seedScheme.copyWith(
+      onPrimary: customOnPrimary,
+      primaryContainer: seedScheme.primary,
+      onPrimaryContainer: customOnPrimary,
     );
   }
   final background = preset.background(brightness);
@@ -617,8 +682,8 @@ ColorScheme buildBfClashColorScheme({
   ).copyWith(
     primary: primary,
     onPrimary: onPrimary,
-    primaryContainer: preset.isTelemetry ? primary : null,
-    onPrimaryContainer: preset.isTelemetry ? onPrimary : null,
+    primaryContainer: primary,
+    onPrimaryContainer: onPrimary,
     surface: background,
     surfaceContainerLowest: background,
     surfaceContainerLow: lightTint != null
@@ -637,12 +702,11 @@ ColorScheme buildBfClashColorScheme({
     surfaceContainerHighest:
         tint?.containerHighest ?? lightTint?.containerHighest ?? border,
     outline: border,
-    outlineVariant:
-        tint?.outlineVariant ??
-        lightTint?.outlineVariant ??
-        border.withValues(alpha: 0.72),
-    onSurface: tint != null ? preset.textPrimaryDark : null,
-    onSurfaceVariant: tint != null ? preset.textSecondaryDark : null,
+    outlineVariant: tint?.outlineVariant ?? lightTint?.outlineVariant ?? border,
+    onSurface: brightness == Brightness.dark ? preset.textPrimaryDark : null,
+    onSurfaceVariant: brightness == Brightness.dark
+        ? preset.textSecondaryDark
+        : null,
     secondaryContainer:
         tint?.secondaryContainer ?? lightTint?.secondaryContainer,
     onSecondaryContainer: tint != null
@@ -687,46 +751,67 @@ TextTheme buildBfClashTextTheme({
 
 /// 按当前预设构建 [BfClashAccent]。
 ///
-/// 浅色模式与未命中预设的自定义取色一律返回 [BfClashAccent.fallback]，
-/// 即不启用渐变装饰，保持原有观感。
+/// 全部 13 套预设及自定义取色在深/浅色模式下均统一启用精密遥测样式骨架，
+/// 同时保留原有派对/极光主题的渐变装饰与各自独立色板。
 BfClashAccent buildBfClashAccent({
   required Color color,
   required Brightness brightness,
 }) {
   final preset = bfclashThemePresetFor(color);
+  final defaultGood = brightness == Brightness.dark
+      ? const Color(0xFF10B981)
+      : const Color(0xFF059669);
   if (preset == null) {
-    return const BfClashAccent.fallback();
+    return BfClashAccent(
+      aurora: null,
+      accent: null,
+      softLabel: brightness == Brightness.dark
+          ? Color.lerp(color, Colors.white, 0.45)!
+          : color,
+      isTelemetry: true,
+      preservePresetSurfaces: false,
+      downTint: color,
+      upTint: Color.lerp(
+        color,
+        brightness == Brightness.dark
+            ? const Color(0xFF94A3B8)
+            : const Color(0xFF475569),
+        0.55,
+      ),
+      statusGood: defaultGood,
+    );
   }
   if (brightness != Brightness.dark) {
-    if (!preset.isTelemetry) {
-      return const BfClashAccent.fallback();
-    }
     return BfClashAccent(
       aurora: null,
       accent: null,
       softLabel: preset.primaryLight,
       isTelemetry: true,
-      downTint: preset.downTintLight,
-      upTint: preset.upTintLight,
+      downTint: preset.downTintLight ?? preset.primaryLight,
+      upTint:
+          preset.upTintLight ??
+          Color.lerp(preset.primaryLight, const Color(0xFF475569), 0.55),
       topStripColor: preset.topStripLight,
-      sidebarBackground: preset.lightTint?.sidebarBackground,
+      sidebarBackground:
+          preset.lightTint?.sidebarBackground ??
+          Color.lerp(preset.backgroundLight, preset.borderLight, 0.35),
       darkContrastSidebar: preset.lightTint?.darkContrastSidebar ?? false,
-      statusGood: preset.statusGoodLight,
+      statusGood: preset.statusGoodLight ?? defaultGood,
     );
   }
   return BfClashAccent(
     aurora: preset.aurora,
     accent: preset.accent,
     softLabel: preset.textSecondaryDark,
-    isTelemetry: preset.isTelemetry,
-    preservePresetSurfaces: preset.darkTint != null,
-    downTint: preset.downTintDark,
-    upTint: preset.upTintDark,
+    isTelemetry: true,
+    preservePresetSurfaces: true,
+    downTint: preset.downTintDark ?? preset.primaryDark,
+    upTint:
+        preset.upTintDark ??
+        Color.lerp(preset.primaryDark, const Color(0xFF94A3B8), 0.55),
     topStripColor: preset.topStripDark,
-    sidebarBackground: preset.isTelemetry
-        ? Color.lerp(preset.backgroundDark, Colors.black, 0.28)
-        : null,
-    statusGood: preset.statusGoodDark,
+    sidebarBackground: Color.lerp(preset.backgroundDark, Colors.black, 0.28),
+    statusGood: preset.statusGoodDark ?? defaultGood,
   );
 }
 

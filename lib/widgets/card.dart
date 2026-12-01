@@ -71,7 +71,7 @@ class InfoHeader extends StatelessWidget {
                     final enabled = accent.enabled;
                     final colors = Theme.of(context).colorScheme;
                     final iconWidget = info.iconData != null
-                        ? (accent.isTelemetry && !enabled
+                        ? (accent.isTelemetry
                               ? Container(
                                   width: 22,
                                   height: 22,
