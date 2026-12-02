@@ -91,6 +91,9 @@ Future<void> main(List<String> args) async {
           Platform.environment['GITHUB_RUN_ATTEMPT'] ?? '1',
         ),
         beta: env != 'stable',
+        useCandidateBuild:
+            Platform.environment['BFCLASH_WINDOWS_USE_CANDIDATE_BUILD'] ==
+            'true',
       );
       stampedVersion = true;
       await pubspecFile.writeAsString(
@@ -174,13 +177,21 @@ String createWindowsBuildVersion(
   required int runNumber,
   int runAttempt = 1,
   required bool beta,
+  bool useCandidateBuild = false,
 }) {
   final match = RegExp(r'^(\d+\.\d+\.\d+)').firstMatch(sourceVersion);
   if (match == null || runNumber < 1 || runAttempt < 1 || runAttempt > 9) {
     throw ArgumentError('Invalid Windows build identity');
   }
-  final build = 1000 + runNumber * 10 + runAttempt;
-  if (build > 65535) throw ArgumentError('Windows build number exceeds 65535');
+  final candidateBuild = RegExp(
+    r'^\d+\.\d+\.\d+(?:-beta\.\d+)?\+(\d+)$',
+  ).firstMatch(sourceVersion)?.group(1);
+  final build = useCandidateBuild
+      ? int.tryParse(candidateBuild ?? '')
+      : 1000 + runNumber * 10 + runAttempt;
+  if (build == null || build < 1 || build > 65535) {
+    throw ArgumentError('Windows build number must be between 1 and 65535');
+  }
   final base = match.group(1)!;
   final explicitBeta = RegExp(
     r'^\d+\.\d+\.\d+-beta\.(\d+)(?:\+\d+)?$',

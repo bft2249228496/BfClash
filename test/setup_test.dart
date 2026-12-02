@@ -89,6 +89,37 @@ void main() {
         '0.2.27+1281',
       );
     });
+    test('unified Windows candidates keep the Android build on retries', () {
+      expect(
+        setup.createWindowsBuildVersion(
+          '1.0.23-beta.1+4300',
+          runNumber: 326,
+          runAttempt: 2,
+          beta: true,
+          useCandidateBuild: true,
+        ),
+        '1.0.23-beta.1+4300',
+      );
+      expect(
+        setup.createWindowsBuildVersion(
+          '1.0.23+4300',
+          runNumber: 326,
+          beta: false,
+          useCandidateBuild: true,
+        ),
+        '1.0.23+4300',
+      );
+      expect(
+        () => setup.createWindowsBuildVersion(
+          '1.0.23-beta.1',
+          runNumber: 326,
+          beta: true,
+          useCandidateBuild: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects invalid or overflowing Windows build identities', () {
       expect(
         () =>
