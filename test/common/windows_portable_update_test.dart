@@ -55,6 +55,9 @@ void main() {
     );
     expect(script, contains('Wait-AppReady'));
     expect(script, contains('Wait-RestoredApp'));
+    expect(script, contains('Refresh-ShellIcons'));
+    expect(script, contains('SHChangeNotify'));
+    expect(script, contains('ie4uinit.exe'));
     expect(script, contains(r'$env:WINDIR'));
     expect(script, contains(r"'bfclash-portable-update.log'"));
     expect(script, isNot(contains('__ZIP__')));
@@ -80,6 +83,31 @@ void main() {
     // Windows caps a command line at 32767 characters.
     expect(updatePlan.commandLine.length, lessThan(30000));
   });
+
+  test(
+    'shell icon refresh command targets PowerShell with base64 exe path',
+    () {
+      final args = buildWindowsShellIconRefreshArguments(
+        executablePath: r'D:\程序\BfClash\BfClash.exe',
+      );
+      expect(args, contains('-WindowStyle'));
+      expect(args, contains('Hidden'));
+      expect(args, contains('-EncodedCommand'));
+      final bytes = base64Decode(args.last);
+      final units = <int>[];
+      for (var index = 0; index < bytes.length; index += 2) {
+        units.add(bytes[index] | (bytes[index + 1] << 8));
+      }
+      final script = String.fromCharCodes(units);
+      expect(script, contains('SHChangeNotify'));
+      expect(script, contains('ie4uinit.exe'));
+      expect(script, contains('WScript.Shell'));
+      expect(
+        script,
+        contains(base64Encode(utf8.encode(r'D:\程序\BfClash\BfClash.exe'))),
+      );
+    },
+  );
 
   test('compressed command runs in Windows PowerShell', () async {
     final updatePlan = plan();

@@ -86,6 +86,76 @@ List<int> _utf16LeBytes(String value) {
   return bytes;
 }
 
+List<String> buildWindowsShellIconRefreshArguments({
+  required String executablePath,
+}) {
+  final exeB64 = base64Encode(utf8.encode(executablePath));
+  final script = _shellIconRefreshScriptTemplate.replaceFirst(
+    '__EXE__',
+    "'$exeB64'",
+  );
+  return [
+    '-NoProfile',
+    '-NonInteractive',
+    '-WindowStyle',
+    'Hidden',
+    '-ExecutionPolicy',
+    'Bypass',
+    '-EncodedCommand',
+    base64Encode(_utf16LeBytes(script)),
+  ];
+}
+
+Future<void> refreshWindowsShellIcons({
+  required String executablePath,
+  String powerShellPath = windowsPowerShellPath,
+}) async {
+  if (!Platform.isWindows || executablePath.isEmpty) return;
+  try {
+    await Process.start(
+      powerShellPath,
+      buildWindowsShellIconRefreshArguments(executablePath: executablePath),
+      mode: ProcessStartMode.detached,
+    );
+  } catch (_) {}
+}
+
+const _shellIconRefreshScriptTemplate = r'''
+$ErrorActionPreference = 'SilentlyContinue'
+$exe = [IO.Path]::GetFullPath([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(__EXE__)))
+$roots = @(
+  [Environment]::GetFolderPath('Desktop'),
+  [Environment]::GetFolderPath('CommonDesktopDirectory'),
+  [Environment]::GetFolderPath('Programs'),
+  [Environment]::GetFolderPath('CommonPrograms'),
+  (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar')
+) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+if ($roots.Count -gt 0) {
+  $shell = New-Object -ComObject WScript.Shell
+  try {
+    foreach ($root in $roots) {
+      foreach ($link in @(Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue)) {
+        try {
+          $shortcut = $shell.CreateShortcut($link.FullName)
+          if ($shortcut.TargetPath -and ($shortcut.TargetPath -ieq $exe)) {
+            $shortcut.IconLocation = $exe + ',0'
+            $shortcut.Save()
+          }
+        } catch {}
+      }
+    }
+  } finally {
+    [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell)
+  }
+}
+Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class BfShellNotify {[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e,uint f,IntPtr i1,IntPtr i2);}'
+[BfShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+$ie4 = Join-Path $env:WINDIR 'System32\ie4uinit.exe'
+if (Test-Path -LiteralPath $ie4) {
+  Start-Process -FilePath $ie4 -ArgumentList '-show' -WindowStyle Hidden | Out-Null
+}
+''';
+
 Future<void> launchWindowsPortableUpdate({
   required String zipPath,
   required String installDirectory,
@@ -413,6 +483,41 @@ function Update-DisplayVersion {
     }
   }
 }
+function Refresh-ShellIcons {
+  $roots = @(
+    [Environment]::GetFolderPath('Desktop'),
+    [Environment]::GetFolderPath('CommonDesktopDirectory'),
+    [Environment]::GetFolderPath('Programs'),
+    [Environment]::GetFolderPath('CommonPrograms'),
+    (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar')
+  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+  if ($roots.Count -gt 0) {
+    $shell = New-Object -ComObject WScript.Shell
+    try {
+      foreach ($root in $roots) {
+        foreach ($link in @(Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue)) {
+          try {
+            $shortcut = $shell.CreateShortcut($link.FullName)
+            if ($shortcut.TargetPath -and ($shortcut.TargetPath -ieq $exe)) {
+              $shortcut.IconLocation = $exe + ',0'
+              $shortcut.Save()
+              L ('refreshed shortcut icon: ' + $link.FullName)
+            }
+          } catch {}
+        }
+      }
+    } finally {
+      [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell)
+    }
+  }
+  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class BfShellNotify {[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e,uint f,IntPtr i1,IntPtr i2);}' -ErrorAction SilentlyContinue
+  [BfShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+  $ie4 = Join-Path $env:WINDIR 'System32\ie4uinit.exe'
+  if (Test-Path -LiteralPath $ie4) {
+    Start-Process -FilePath $ie4 -ArgumentList '-show' -WindowStyle Hidden | Out-Null
+  }
+  L 'shell icon cache refresh triggered'
+}
 try {
   if (-not $exe.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetDirectoryName($dir) -eq $null) { throw 'invalid install path' }
   $keyBytes = [Text.Encoding]::UTF8.GetBytes($dir.ToLowerInvariant())
@@ -490,6 +595,7 @@ try {
   Remove-Item -LiteralPath $pending -Force
   Remove-Item -LiteralPath $health -Force -ErrorAction SilentlyContinue
   try { Update-DisplayVersion } catch { L ('display version update failed: ' + $_) }
+  try { Refresh-ShellIcons } catch { L ('shell icon refresh failed: ' + $_) }
   Retain-Backups
   if ($downloadDir -and [IO.Path]::GetFileName($downloadDir) -match '^bfclash-update-[a-f0-9]{64}$' -and [IO.Path]::GetDirectoryName($zip) -ieq $downloadDir -and -not $dir.StartsWith($downloadDir + '\', [StringComparison]::OrdinalIgnoreCase) -and -not $dataDir.StartsWith($downloadDir + '\', [StringComparison]::OrdinalIgnoreCase)) {
     try { Remove-Item -LiteralPath $downloadDir -Recurse -Force } catch { L ('download cleanup deferred: ' + $_) }
