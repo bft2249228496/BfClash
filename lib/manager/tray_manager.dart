@@ -6,6 +6,7 @@ import 'package:bfclash/common/window.dart';
 import 'package:bfclash/enum/enum.dart';
 import 'package:bfclash/providers/action.dart';
 import 'package:bfclash/providers/app.dart';
+import 'package:bfclash/providers/config.dart';
 import 'package:bfclash/providers/state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,18 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
         _reportFailure(ref.read(systemActionProvider.notifier).updateTray());
       }
     });
+    if (system.isWindows) {
+      ref.listenManual(
+        themeSettingProvider.select((state) => state.primaryColor),
+        (prev, next) {
+          if (prev != next) {
+            _reportFailure(
+              ref.read(systemActionProvider.notifier).updateTray(),
+            );
+          }
+        },
+      );
+    }
     if (system.isMacOS) {
       ref.listenManual(trayTitleStateProvider, (prev, next) {
         if (prev != next) {

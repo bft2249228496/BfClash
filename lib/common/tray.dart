@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:tray/tray.dart';
 
 import 'app_localizations.dart';
+import 'bfclash_theme.dart';
 import 'l10n_labels.dart';
 import 'app_ports.dart';
 import 'constant.dart';
@@ -48,12 +49,19 @@ class AppTray implements TrayPort {
     return isWindows ? 'assets/images/tray/windows' : 'assets/images/tray/unix';
   }
 
-  String getTrayIcon({required bool isStart, required bool tunEnable}) {
+  String getTrayIcon({
+    required bool isStart,
+    required bool tunEnable,
+    String? themeId,
+  }) {
     final status = switch ((isMacOS || !isStart, tunEnable)) {
       (true, _) => 1,
       (false, false) => 2,
       (false, true) => 3,
     };
+    if (isWindows && themeId != null && themeId != 'carbon') {
+      return '$_trayIconDir/status_${status}_$themeId.$_trayIconSuffix';
+    }
     return '$_trayIconDir/status_$status.$_trayIconSuffix';
   }
 
@@ -72,12 +80,20 @@ class AppTray implements TrayPort {
     if (_isShutDown) {
       return;
     }
+    String? themeId;
+    if (isWindows) {
+      final primaryColor = read(themeSettingProvider).primaryColor;
+      if (primaryColor != null) {
+        themeId = bfclashThemePresetFor(Color(primaryColor))?.id;
+      }
+    }
     await Tray.instance.show(
       TraySpec(
         icon: TrayIcon.asset(
           getTrayIcon(
             isStart: trayState.isStart,
             tunEnable: trayState.tunEnable,
+            themeId: themeId,
           ),
           isTemplate: isMacOS,
         ),
