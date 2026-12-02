@@ -648,14 +648,11 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.asset(
-        'assets/images/icon.png',
-        width: 36,
-        height: 36,
-        fit: BoxFit.cover,
-      ),
+    return Image.asset(
+      'assets/images/icon.png',
+      width: 36,
+      height: 36,
+      filterQuality: FilterQuality.high,
     );
   }
 }
