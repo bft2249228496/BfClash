@@ -17,18 +17,18 @@ ThemeData buildDesktopTheme(ThemeData base) {
                     )
                   : colors)
             : colors.copyWith(
-                surface: pureBlack ? Colors.black : const Color(0xFF0B0B12),
+                surface: pureBlack ? Colors.black : const Color(0xFF0B0E11),
                 surfaceContainerLowest: pureBlack
                     ? Colors.black
-                    : const Color(0xFF08080D),
-                surfaceContainerLow: const Color(0xFF12121B),
-                surfaceContainer: const Color(0xFF161620),
-                surfaceContainerHigh: const Color(0xFF1C1C28),
-                surfaceContainerHighest: const Color(0xFF252533),
-                onSurface: const Color(0xFFEDEAF5),
-                onSurfaceVariant: const Color(0xFFA6A2B8),
-                outline: const Color(0xFF6B6879),
-                outlineVariant: const Color(0xFF2A2937),
+                    : const Color(0xFF080A0D),
+                surfaceContainerLow: const Color(0xFF12161C),
+                surfaceContainer: const Color(0xFF161B22),
+                surfaceContainerHigh: const Color(0xFF1C232C),
+                surfaceContainerHighest: const Color(0xFF252E3A),
+                onSurface: const Color(0xFFE8EDF2),
+                onSurfaceVariant: const Color(0xFF9AA6B2),
+                outline: const Color(0xFF475569),
+                outlineVariant: const Color(0xFF26303C),
               )
       : colors;
   return base.copyWith(

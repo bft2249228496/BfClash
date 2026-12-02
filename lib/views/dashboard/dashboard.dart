@@ -220,7 +220,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             builder: (context) => SingleChildScrollView(
               padding: const EdgeInsets.all(
                 16,
-              ).copyWith(bottom: 16 + BottomInsetScope.of(context)),
+              ).copyWith(bottom: 88 + BottomInsetScope.of(context)),
               child: Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
@@ -469,63 +469,22 @@ class _MobileTelemetryHeroCard extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            runtime == null ? '00:00:00' : getTimeText(runtime),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 10),
-                    active
-                        ? FilledButton.icon(
-                            onPressed: connecting
-                                ? null
-                                : () => ref
-                                      .read(commonActionProvider.notifier)
-                                      .toggleRunning(),
-                            style: FilledButton.styleFrom(
-                              shape: AppShape.all(8),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                            ),
-                            icon: const Icon(
-                              Icons.power_settings_new_rounded,
-                              size: 16,
-                            ),
-                            label: Text(labels.connected),
-                          )
-                        : OutlinedButton.icon(
-                            onPressed: connecting
-                                ? null
-                                : () => ref
-                                      .read(commonActionProvider.notifier)
-                                      .toggleRunning(),
-                            style: OutlinedButton.styleFrom(
-                              shape: AppShape.all(8),
-                              side: BorderSide(color: colors.outlineVariant),
-                              foregroundColor: colors.onSurface,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                            ),
-                            icon: const Icon(
-                              Icons.power_settings_new_rounded,
-                              size: 16,
-                            ),
-                            label: Text(labels.start),
-                          ),
+                    Text(
+                      runtime == null ? '00:00:00' : getTimeText(runtime),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: active
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ],
                 ),
                 Padding(

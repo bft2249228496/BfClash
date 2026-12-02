@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -196,6 +197,15 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 GlobalState.lastExitInfo()
             }
 
+            "getAppIcon" -> {
+                result.success(getAppIcon())
+            }
+
+            "setAppIcon" -> {
+                val iconId = call.argument<String>("iconId") ?: "carbon"
+                result.success(setAppIcon(iconId))
+            }
+
             else -> {
                 result.notImplemented()
             }
@@ -242,6 +252,51 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         val powerManager = getSystemService(GlobalState.application, PowerManager::class.java)
         return powerManager?.isIgnoringBatteryOptimizations(GlobalState.application.packageName)
             ?: false
+    }
+
+    private fun launcherAliases(): List<Pair<String, String>> = listOf(
+        "carbon" to "com.bfclash.client.LauncherCarbon",
+        "pulse" to "com.bfclash.client.LauncherPulse",
+        "titanium" to "com.bfclash.client.LauncherTitanium",
+        "party" to "com.bfclash.client.LauncherParty",
+    )
+
+    private fun getAppIcon(): String {
+        val context = GlobalState.application
+        val pm = context.packageManager
+        for ((id, className) in launcherAliases()) {
+            val component = ComponentName(context.packageName, className)
+            val state = pm.getComponentEnabledSetting(component)
+            if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                return id
+            }
+        }
+        return "carbon"
+    }
+
+    private fun setAppIcon(iconId: String): Boolean {
+        val aliases = launcherAliases()
+        if (aliases.none { it.first == iconId }) {
+            return false
+        }
+        val context = GlobalState.application
+        val pm = context.packageManager
+        // Enable target alias first so launcher always sees an active entry.
+        val targetClass = aliases.first { it.first == iconId }.second
+        pm.setComponentEnabledSetting(
+            ComponentName(context.packageName, targetClass),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+        for ((id, className) in aliases) {
+            if (id == iconId) continue
+            pm.setComponentEnabledSetting(
+                ComponentName(context.packageName, className),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
+        return true
     }
 
     @SuppressLint("BatteryLife")

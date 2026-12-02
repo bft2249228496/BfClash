@@ -1,15 +1,15 @@
 import 'package:bfclash/common/common.dart';
+import 'package:bfclash/models/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('restores the BfClash theme presets', () {
+  test('restores the 12 distinct BfClash theme presets', () {
     expect(bfclashThemePresets.map((preset) => preset.id), [
       'carbon',
       'amber',
       'glacier',
       'party',
-      'gemini',
       'slate',
       'dracula',
       'sakura',
@@ -21,25 +21,12 @@ void main() {
     ]);
     expect(
       bfclashThemePresets.map((preset) => preset.selectionValue).toSet(),
-      hasLength(bfclashThemePresets.length),
+      hasLength(12),
     );
-  });
-
-  test('Gemini preserves the original BfClash surfaces', () {
-    final dark = buildBfClashColorScheme(
-      color: const Color(bfclashGeminiColor),
-      brightness: Brightness.dark,
-      variant: DynamicSchemeVariant.content,
+    expect(
+      bfclashThemePresets.map((preset) => preset.primaryDark).toSet(),
+      hasLength(12),
     );
-    final light = buildBfClashColorScheme(
-      color: const Color(bfclashGeminiColor),
-      brightness: Brightness.light,
-      variant: DynamicSchemeVariant.content,
-    );
-    expect(dark.surface, const Color(0xFF0B0F19));
-    expect(dark.surfaceContainerLow, const Color(0xFF111827));
-    expect(light.primary, const Color(0xFF4F46E5));
-    expect(light.surface, const Color(0xFFF8FAFC));
   });
 
   test('Party preset uses obsidian dark surfaces', () {
@@ -159,6 +146,12 @@ void main() {
             isNotNull,
             reason: '${preset.id} $brightness',
           );
+          expect(
+            accent.titleGradient,
+            isNotNull,
+            reason: '${preset.id} $brightness should define titleGradient',
+          );
+          expect(accent.titleGradient!.length, greaterThanOrEqualTo(2));
           expect(scheme.primaryContainer, scheme.primary);
           expect(scheme.onPrimaryContainer, scheme.onPrimary);
           if (brightness == Brightness.dark) {
@@ -177,6 +170,38 @@ void main() {
       );
       expect(customAccent.isTelemetry, isTrue);
       expect(customAccent.downTint, const Color(0xFF00FF00));
+      expect(customAccent.titleGradient, isNotNull);
+    },
+  );
+
+  test(
+    'ThemeProps.safeFromJson migrates legacy config once to Carbon and preserves subsequent choices',
+    () {
+      const userCustomColor = 0xFF123456;
+      final migrated = ThemeProps.safeFromJson({
+        'primaryColor': bfclashPartyColor,
+        'primaryColors': [bfclashPartyColor, 0xFF818CF8, userCustomColor],
+        'themeMode': 'dark',
+      });
+      expect(migrated.paletteRevision, bfclashThemePaletteRevision);
+      expect(migrated.primaryColor, defaultPrimaryColor);
+      expect(migrated.primaryColors, containsAll(defaultPrimaryColors));
+      expect(migrated.primaryColors, contains(userCustomColor));
+      expect(migrated.primaryColors, isNot(contains(0xFF818CF8)));
+
+      final kept = ThemeProps.safeFromJson({
+        'primaryColor': bfclashAmberColor,
+        'primaryColors': defaultPrimaryColors,
+        'paletteRevision': bfclashThemePaletteRevision,
+      });
+      expect(kept.primaryColor, bfclashAmberColor);
+
+      final keptDynamic = ThemeProps.safeFromJson({
+        'primaryColor': null,
+        'primaryColors': defaultPrimaryColors,
+        'paletteRevision': bfclashThemePaletteRevision,
+      });
+      expect(keptDynamic.primaryColor, isNull);
     },
   );
 }

@@ -562,6 +562,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        await tester.runAsync(
+          () => precacheImage(
+            const AssetImage('assets/images/icon.png'),
+            tester.element(find.byKey(key)),
+          ),
+        );
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(key),

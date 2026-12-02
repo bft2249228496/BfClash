@@ -238,7 +238,8 @@ class CommonScaffoldState extends State<CommonScaffold> {
             '${_appBarState.value.editState?.editCount ?? 0}',
           );
     final accent = BfClashAccent.of(context);
-    if (accent.enabled && !_isEdit) {
+    final titleGradient = accent.titleGradient ?? accent.aurora;
+    if (titleGradient != null && titleGradient.length >= 2 && !_isEdit) {
       return GradientText(
         rawTitle,
         style: context.textTheme.headlineSmall?.copyWith(
@@ -246,7 +247,7 @@ class CommonScaffoldState extends State<CommonScaffold> {
           letterSpacing: 0.8,
         ),
         gradient: LinearGradient(
-          colors: accent.aurora!,
+          colors: titleGradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

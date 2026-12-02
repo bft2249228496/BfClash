@@ -14,8 +14,8 @@ void main() {
         ),
       );
       final result = buildDesktopTheme(original);
-      expect(result.colorScheme.surface, const Color(0xFF0B0B12));
-      expect(result.colorScheme.surfaceContainerLow, const Color(0xFF12121B));
+      expect(result.colorScheme.surface, const Color(0xFF0B0E11));
+      expect(result.colorScheme.surfaceContainerLow, const Color(0xFF12161C));
       expect(result.colorScheme.primary, original.colorScheme.primary);
       expect(result.colorScheme.error, original.colorScheme.error);
     },

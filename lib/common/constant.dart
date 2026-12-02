@@ -131,12 +131,13 @@ const pausedMaxRequestsLength = maxRequestsLength * 2;
 
 const trafficSampleLength = 30;
 
+const bfclashThemePaletteRevision = 1;
+
 const defaultPrimaryColors = [
   bfclashCarbonColor,
   bfclashAmberColor,
   bfclashGlacierColor,
   bfclashPartyColor,
-  bfclashGeminiColor,
   bfclashSlateColor,
   bfclashDraculaColor,
   bfclashSakuraColor,

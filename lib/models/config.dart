@@ -35,7 +35,10 @@ const defaultNetworkProps = NetworkProps();
 const defaultProxiesStyleProps = ProxiesStyleProps();
 const defaultWindowProps = WindowProps();
 const defaultAccessControlProps = AccessControlProps();
-const defaultThemeProps = ThemeProps(primaryColor: defaultPrimaryColor);
+const defaultThemeProps = ThemeProps(
+  primaryColor: defaultPrimaryColor,
+  paletteRevision: bfclashThemePaletteRevision,
+);
 
 const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.networkSpeed,
@@ -239,6 +242,7 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(DynamicSchemeVariant.content) DynamicSchemeVariant schemeVariant,
     @Default(false) bool pureBlack,
     @Default(TextScale()) TextScale textScale,
+    @Default(0) int paletteRevision,
   }) = _ThemeProps;
 
   factory ThemeProps.fromJson(Map<String, Object?> json) =>
@@ -248,12 +252,38 @@ abstract class ThemeProps with _$ThemeProps {
     if (json == null) {
       return defaultThemeProps;
     }
-    return decodeOrRestoreDefault(
+    final decoded = decodeOrRestoreDefault(
       'theme settings',
       () => ThemeProps.fromJson(json),
       () => defaultThemeProps,
     );
+    return migrateThemeProps(decoded);
   }
+}
+
+/// 历史已移除的旧预设色值（升级补齐色板时不再保留为冗余预设，用户仍可自由重新取色）。
+const _retiredLegacyPresetColors = <int>{
+  0xFF818CF8, // 旧 Gemini（与 Party 重复）
+  0xFFF59E0B, // 旧 Ember（与 Amber 撞色，现已升级为绯焰红）
+  0xFF06B6D4, // 旧 Neon（与 Glacier 撞色，现已升级为霓虹洋红）
+};
+
+ThemeProps migrateThemeProps(ThemeProps props) {
+  if (props.paletteRevision >= bfclashThemePaletteRevision) {
+    return props;
+  }
+  final mergedColors = <int>[
+    ...defaultPrimaryColors,
+    for (final c in props.primaryColors)
+      if (!defaultPrimaryColors.contains(c) &&
+          !_retiredLegacyPresetColors.contains(c))
+        c,
+  ];
+  return props.copyWith(
+    primaryColor: defaultPrimaryColor,
+    primaryColors: mergedColors,
+    paletteRevision: bfclashThemePaletteRevision,
+  );
 }
 
 @freezed

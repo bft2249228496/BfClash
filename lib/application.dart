@@ -154,9 +154,13 @@ class ApplicationState extends ConsumerState<Application> {
           appSettingProvider.select((state) => state.locale),
         );
         final themeProps = ref.watch(themeSettingProvider);
-        final accentSeed = Color(
-          themeProps.primaryColor ?? defaultPrimaryColor,
-        );
+        final dynamicColor = ref.watch(dynamicColorProvider);
+        final lightAccentSeed = themeProps.primaryColor != null
+            ? Color(themeProps.primaryColor!)
+            : (dynamicColor.lightSeed ?? dynamicColor.accentColor);
+        final darkAccentSeed = themeProps.primaryColor != null
+            ? Color(themeProps.primaryColor!)
+            : (dynamicColor.darkSeed ?? dynamicColor.accentColor);
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: globalState.navigatorKey,
@@ -193,7 +197,7 @@ class ApplicationState extends ConsumerState<Application> {
                 colorScheme: _getAppColorScheme(brightness: Brightness.light),
                 extensions: [
                   buildBfClashAccent(
-                    color: accentSeed,
+                    color: lightAccentSeed,
                     brightness: Brightness.light,
                   ),
                 ],
@@ -210,13 +214,13 @@ class ApplicationState extends ConsumerState<Application> {
               colorScheme: colorScheme,
               extensions: [
                 buildBfClashAccent(
-                  color: accentSeed,
+                  color: darkAccentSeed,
                   brightness: Brightness.dark,
                 ),
               ],
             );
             final customTextTheme = buildBfClashTextTheme(
-              color: accentSeed,
+              color: darkAccentSeed,
               brightness: Brightness.dark,
               base: baseTheme.textTheme,
             );

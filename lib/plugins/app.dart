@@ -214,6 +214,30 @@ class App {
       return null;
     }
   }
+
+  Future<String> getAppIcon() async {
+    if (!Platform.isAndroid) return 'carbon';
+    try {
+      final iconId = await methodChannel.invokeMethod<String>('getAppIcon');
+      return iconId ?? 'carbon';
+    } catch (error) {
+      commonPrint.log('getAppIcon error: $error');
+      return 'carbon';
+    }
+  }
+
+  Future<bool> setAppIcon(String iconId) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      final ok = await methodChannel.invokeMethod<bool>('setAppIcon', {
+        'iconId': iconId,
+      });
+      return ok ?? false;
+    } catch (error) {
+      commonPrint.log('setAppIcon error: $error');
+      return false;
+    }
+  }
 }
 
 final app = system.isAndroid ? App() : null;

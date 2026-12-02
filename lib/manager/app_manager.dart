@@ -210,14 +210,15 @@ const _networkLabels = {
   PageLabel.requests,
   PageLabel.connections,
 };
-const _diagnosticsLabels = {PageLabel.logs};
+const _diagnosticsLabels = {PageLabel.logs, PageLabel.tools};
 
 // Widget tests render the shell without bootstrap, where packageInfo is unset.
-String _sidebarVersionLabel() {
+String? _sidebarVersionLabel() {
   try {
-    return 'v${globalState.packageInfo.version}';
+    final version = globalState.packageInfo.version;
+    return version.isEmpty ? null : 'v$version';
   } on Error {
-    return 'BfClash';
+    return null;
   }
 }
 
@@ -247,50 +248,20 @@ class _ExtendedSidebar extends StatelessWidget {
       (labels.navGroupNetwork, _of(_networkLabels)),
       (labels.navGroupDiagnostics, _of(_diagnosticsLabels)),
     ];
-    final pinned = _of({PageLabel.tools});
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [
-              for (final (title, entries) in groups)
-                if (entries.isNotEmpty) ...[
-                  _SidebarSectionLabel(label: title),
-                  for (final entry in entries)
-                    _SidebarTile(
-                      item: entry.item,
-                      selected: entry.index == currentIndex,
-                      onTap: () => onSelected(entry.index),
-                    ),
-                  const SizedBox(height: 4),
-                ],
-            ],
-          ),
-        ),
-        if (pinned.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Divider(
-                  height: 1,
-                  color: context.colorScheme.outlineVariant.withValues(
-                    alpha: 0.4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final entry in pinned)
-                  _SidebarTile(
-                    item: entry.item,
-                    selected: entry.index == currentIndex,
-                    onTap: () => onSelected(entry.index),
-                  ),
-              ],
-            ),
-          ),
+        for (final (title, entries) in groups)
+          if (entries.isNotEmpty) ...[
+            _SidebarSectionLabel(label: title),
+            for (final entry in entries)
+              _SidebarTile(
+                item: entry.item,
+                selected: entry.index == currentIndex,
+                onTap: () => onSelected(entry.index),
+              ),
+            const SizedBox(height: 4),
+          ],
       ],
     );
   }
@@ -550,47 +521,37 @@ class AppSidebarContainer extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       if (system.isMacOS) const SizedBox(height: 22),
-                      if (system.isMacOS && extended)
-                        IconButton(
-                          tooltip: context.appLocalizations.toggleLabel,
-                          onPressed: () => ref
-                              .read(appSettingProvider.notifier)
-                              .update(
-                                (state) => state.copyWith(showLabel: false),
-                              ),
-                          icon: const Icon(Icons.keyboard_double_arrow_left),
-                        ),
                       const SizedBox(height: 10),
-                      if (!system.isMacOS) ...[
-                        if (extended)
-                          SizedBox(
-                            width: 236,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              child: Row(
-                                children: [
-                                  const ClipRect(child: AppIcon()),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            'BfClash',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: context.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                  color: context
-                                                      .colorScheme
-                                                      .onSurface,
-                                                ),
-                                          ),
+                      if (extended)
+                        SizedBox(
+                          width: 236,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 10, 0),
+                            child: Row(
+                              children: [
+                                const ClipRect(child: AppIcon()),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'BfClash',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: context.textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w700,
+                                                color: context
+                                                    .colorScheme
+                                                    .onSurface,
+                                              ),
                                         ),
-                                        const SizedBox(width: 6),
+                                      ),
+                                      if (_sidebarVersionLabel()
+                                          case final versionLabel?) ...[
+                                        const SizedBox(width: 5),
                                         DecoratedBox(
                                           decoration: BoxDecoration(
                                             color: context.colorScheme.primary
@@ -601,15 +562,16 @@ class AppSidebarContainer extends ConsumerWidget {
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
+                                              horizontal: 5,
                                               vertical: 2,
                                             ),
                                             child: Text(
-                                              _sidebarVersionLabel(),
+                                              versionLabel,
                                               style: context
                                                   .textTheme
                                                   .labelSmall
                                                   ?.copyWith(
+                                                    fontSize: 10.5,
                                                     color: context
                                                         .colorScheme
                                                         .primary,
@@ -622,31 +584,34 @@ class AppSidebarContainer extends ConsumerWidget {
                                           ),
                                         ),
                                       ],
-                                    ),
+                                    ],
                                   ),
-                                  IconButton(
-                                    tooltip:
-                                        context.appLocalizations.toggleLabel,
-                                    visualDensity: VisualDensity.compact,
-                                    onPressed: () => ref
-                                        .read(appSettingProvider.notifier)
-                                        .update(
-                                          (state) =>
-                                              state.copyWith(showLabel: false),
-                                        ),
-                                    icon: const Icon(
-                                      Icons.keyboard_double_arrow_left,
-                                      size: 18,
-                                    ),
+                                ),
+                                IconButton(
+                                  tooltip: context.appLocalizations.toggleLabel,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 30,
+                                    height: 30,
                                   ),
-                                ],
-                              ),
+                                  onPressed: () => ref
+                                      .read(appSettingProvider.notifier)
+                                      .update(
+                                        (state) =>
+                                            state.copyWith(showLabel: false),
+                                      ),
+                                  icon: const Icon(
+                                    Icons.keyboard_double_arrow_left,
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
                             ),
-                          )
-                        else
-                          const ClipRect(child: AppIcon()),
-                        const SizedBox(height: 12),
-                      ],
+                          ),
+                        )
+                      else
+                        const ClipRect(child: AppIcon()),
+                      const SizedBox(height: 12),
                       Expanded(
                         child: ScrollConfiguration(
                           behavior: const HiddenBarScrollBehavior(),
@@ -665,7 +630,7 @@ class AppSidebarContainer extends ConsumerWidget {
                         SizedBox(
                           width: 236,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Consumer(
                               builder: (context, ref, _) {
                                 final running = ref.watch(isStartProvider);
@@ -674,34 +639,37 @@ class AppSidebarContainer extends ConsumerWidget {
                                     CoreStatus.connected;
                                 final active = running && connected;
                                 final accent = BfClashAccent.of(context);
+                                final colors = context.colorScheme;
                                 final statusColor = active
                                     ? (accent.statusGood ??
                                           const Color(0xFF10B981))
-                                    : context.colorScheme.onSurfaceVariant;
-                                return Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Divider(
-                                      height: 1,
-                                      color: context.colorScheme.outlineVariant
-                                          .withValues(alpha: 0.45),
+                                    : colors.onSurfaceVariant;
+                                final themeMode = ref.watch(
+                                  themeSettingProvider.select(
+                                    (s) => s.themeMode,
+                                  ),
+                                );
+                                final isDarkNow =
+                                    Theme.of(context).brightness ==
+                                    Brightness.dark;
+                                return DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: colors.surfaceContainerLow
+                                        .withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: colors.outlineVariant.withValues(
+                                        alpha: 0.55,
+                                      ),
                                     ),
-                                    const SizedBox(height: 10),
-                                    Row(
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 9,
+                                    ),
+                                    child: Row(
                                       children: [
-                                        Text(
-                                          'CORE',
-                                          style: context.textTheme.labelSmall
-                                              ?.copyWith(
-                                                color: context
-                                                    .colorScheme
-                                                    .onSurfaceVariant
-                                                    .withValues(alpha: 0.75),
-                                                letterSpacing: 0.9,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                        const Spacer(),
                                         Container(
                                           width: 7,
                                           height: 7,
@@ -721,22 +689,87 @@ class AppSidebarContainer extends ConsumerWidget {
                                                 : null,
                                           ),
                                         ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          active ? 'RUNNING' : 'STOPPED',
-                                          style: context.textTheme.labelSmall
-                                              ?.copyWith(
-                                                color: statusColor,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.4,
-                                                fontFeatures: const [
-                                                  FontFeature.tabularFigures(),
-                                                ],
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'CORE',
+                                                style: context
+                                                    .textTheme
+                                                    .labelSmall
+                                                    ?.copyWith(
+                                                      fontSize: 9.5,
+                                                      color: colors
+                                                          .onSurfaceVariant
+                                                          .withValues(
+                                                            alpha: 0.72,
+                                                          ),
+                                                      letterSpacing: 0.9,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
                                               ),
+                                              Text(
+                                                active ? 'RUNNING' : 'STOPPED',
+                                                style: context
+                                                    .textTheme
+                                                    .labelSmall
+                                                    ?.copyWith(
+                                                      color: statusColor,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      letterSpacing: 0.4,
+                                                      fontFeatures: const [
+                                                        FontFeature.tabularFigures(),
+                                                      ],
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: context
+                                              .appLocalizations
+                                              .themeMode,
+                                          padding: EdgeInsets.zero,
+                                          constraints:
+                                              const BoxConstraints.tightFor(
+                                                width: 28,
+                                                height: 28,
+                                              ),
+                                          onPressed: () {
+                                            final nextMode =
+                                                themeMode == ThemeMode.dark ||
+                                                    (themeMode ==
+                                                            ThemeMode.system &&
+                                                        isDarkNow)
+                                                ? ThemeMode.light
+                                                : ThemeMode.dark;
+                                            ref
+                                                .read(
+                                                  themeSettingProvider.notifier,
+                                                )
+                                                .update(
+                                                  (s) => s.copyWith(
+                                                    themeMode: nextMode,
+                                                  ),
+                                                );
+                                          },
+                                          icon: Icon(
+                                            isDarkNow
+                                                ? Icons.light_mode_outlined
+                                                : Icons.dark_mode_outlined,
+                                            size: 16,
+                                            color: colors.onSurfaceVariant,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 );
                               },
                             ),

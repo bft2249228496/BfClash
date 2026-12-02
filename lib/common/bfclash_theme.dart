@@ -6,15 +6,14 @@ const bfclashCarbonColor = 0xFF10B981;
 const bfclashAmberColor = 0xFFD97706;
 const bfclashGlacierColor = 0xFF0E7490;
 const bfclashPartyColor = 0xFF6366F1;
-const bfclashGeminiColor = 0xFF818CF8;
 const bfclashSlateColor = 0xFF94A3B8;
 const bfclashDraculaColor = 0xFFC084FC;
 const bfclashSakuraColor = 0xFFFB7185;
 const bfclashSunsetColor = 0xFFFB923C;
 const bfclashOceanColor = 0xFF38BDF8;
 const bfclashObsidianColor = 0xFF5EEAD4;
-const bfclashEmberColor = 0xFFF59E0B;
-const bfclashNeonColor = 0xFF06B6D4;
+const bfclashEmberColor = 0xFFEF4444;
+const bfclashNeonColor = 0xFFE879F9;
 
 /// 深色模式下带主色倾向的层级容器色。
 ///
@@ -77,6 +76,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     required this.aurora,
     required this.accent,
     required this.softLabel,
+    this.titleGradient,
     this.isTelemetry = false,
     this.preservePresetSurfaces = false,
     this.downTint,
@@ -90,7 +90,8 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
   const BfClashAccent.fallback()
     : aurora = null,
       accent = null,
-      softLabel = const Color(0xFFA5B4FC),
+      softLabel = const Color(0xFF9AA6B2),
+      titleGradient = null,
       isTelemetry = false,
       preservePresetSurfaces = false,
       downTint = null,
@@ -108,6 +109,9 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
 
   /// 单位、副标题等说明性文字的柔和色。
   final Color softLabel;
+
+  /// 顶部页面标题专属渐变色；全主题统一启用，保证标题与当前主题主色呼应。
+  final List<Color>? titleGradient;
 
   final bool isTelemetry;
   final bool preservePresetSurfaces;
@@ -135,6 +139,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
     List<Color>? aurora,
     List<Color>? accent,
     Color? softLabel,
+    List<Color>? titleGradient,
     bool? isTelemetry,
     bool? preservePresetSurfaces,
     Color? downTint,
@@ -148,6 +153,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       aurora: aurora ?? this.aurora,
       accent: accent ?? this.accent,
       softLabel: softLabel ?? this.softLabel,
+      titleGradient: titleGradient ?? this.titleGradient,
       isTelemetry: isTelemetry ?? this.isTelemetry,
       preservePresetSurfaces:
           preservePresetSurfaces ?? this.preservePresetSurfaces,
@@ -167,6 +173,7 @@ class BfClashAccent extends ThemeExtension<BfClashAccent> {
       aurora: t < 0.5 ? aurora : other.aurora,
       accent: t < 0.5 ? accent : other.accent,
       softLabel: Color.lerp(softLabel, other.softLabel, t) ?? softLabel,
+      titleGradient: t < 0.5 ? titleGradient : other.titleGradient,
       isTelemetry: t < 0.5 ? isTelemetry : other.isTelemetry,
       preservePresetSurfaces: t < 0.5
           ? preservePresetSurfaces
@@ -418,27 +425,6 @@ const bfclashThemePresets = <BfClashThemePreset>[
     borderLight: Color(0xFFE2E8F0),
   ),
   BfClashThemePreset(
-    id: 'gemini',
-    name: 'Gemini',
-    subtitle: '星夜蓝紫',
-    selectionValue: bfclashGeminiColor,
-    darkTint: bfclashIndigoTint,
-    aurora: [Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFFE879F9)],
-    accent: [Color(0xFF818CF8), Color(0xFFC084FC)],
-    downTintDark: Color(0xFF38BDF8),
-    upTintDark: Color(0xFFC084FC),
-    downTintLight: Color(0xFF4F46E5),
-    upTintLight: Color(0xFF7C3AED),
-    primaryDark: Color(0xFF818CF8),
-    backgroundDark: Color(0xFF0B0F19),
-    cardDark: Color(0xFF111827),
-    borderDark: Color(0xFF1F293D),
-    primaryLight: Color(0xFF4F46E5),
-    backgroundLight: Color(0xFFF8FAFC),
-    cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFE2E8F0),
-  ),
-  BfClashThemePreset(
     id: 'slate',
     name: 'Slate',
     subtitle: '极客石墨',
@@ -576,32 +562,32 @@ const bfclashThemePresets = <BfClashThemePreset>[
   BfClashThemePreset(
     id: 'ember',
     name: 'Ember',
-    subtitle: '琥珀余烬',
+    subtitle: '绯焰熔岩',
     selectionValue: bfclashEmberColor,
     darkTint: BfClashThemeTint(
-      container: Color(0xFF241708),
-      containerHigh: Color(0xFF2C1C0B),
-      containerHighest: Color(0xFF3A2611),
-      outlineVariant: Color(0xFF4A3118),
-      secondaryContainer: Color(0xFF3B2609),
+      container: Color(0xFF221013),
+      containerHigh: Color(0xFF2B1418),
+      containerHighest: Color(0xFF3A1B21),
+      outlineVariant: Color(0xFF4D232B),
+      secondaryContainer: Color(0xFF3D161E),
     ),
-    aurora: [Color(0xFFF59E0B), Color(0xFFFB923C), Color(0xFFFB7185)],
-    accent: [Color(0xFFF59E0B), Color(0xFFFB7185)],
-    downTintDark: Color(0xFFF59E0B),
-    upTintDark: Color(0xFFFB7185),
-    downTintLight: Color(0xFFB45309),
-    upTintLight: Color(0xFFE11D48),
-    textPrimaryDark: Color(0xFFFDF0DC),
-    textSecondaryDark: Color(0xFFC9A882),
-    textTertiaryDark: Color(0xFF9C7D5E),
-    primaryDark: Color(0xFFF59E0B),
-    backgroundDark: Color(0xFF120A05),
-    cardDark: Color(0xFF1C1108),
-    borderDark: Color(0xFF3A2612),
-    primaryLight: Color(0xFFB45309),
-    backgroundLight: Color(0xFFFFFBED),
+    aurora: [Color(0xFFFCA5A5), Color(0xFFEF4444), Color(0xFFFB7185)],
+    accent: [Color(0xFFEF4444), Color(0xFFFB7185)],
+    downTintDark: Color(0xFFEF4444),
+    upTintDark: Color(0xFFFB923C),
+    downTintLight: Color(0xFFDC2626),
+    upTintLight: Color(0xFFEA580C),
+    textPrimaryDark: Color(0xFFFDECEC),
+    textSecondaryDark: Color(0xFFD6A0A6),
+    textTertiaryDark: Color(0xFFA37379),
+    primaryDark: Color(0xFFEF4444),
+    backgroundDark: Color(0xFF14090B),
+    cardDark: Color(0xFF1E0E11),
+    borderDark: Color(0xFF421D24),
+    primaryLight: Color(0xFFDC2626),
+    backgroundLight: Color(0xFFFEF2F2),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFFDE68A),
+    borderLight: Color(0xFFFECACA),
   ),
   BfClashThemePreset(
     id: 'neon',
@@ -609,29 +595,29 @@ const bfclashThemePresets = <BfClashThemePreset>[
     subtitle: '霓虹赛博',
     selectionValue: bfclashNeonColor,
     darkTint: BfClashThemeTint(
-      container: Color(0xFF0B1720),
-      containerHigh: Color(0xFF10202C),
-      containerHighest: Color(0xFF162C3C),
-      outlineVariant: Color(0xFF1E3A4E),
-      secondaryContainer: Color(0xFF0A2A38),
+      container: Color(0xFF191026),
+      containerHigh: Color(0xFF211533),
+      containerHighest: Color(0xFF2C1D42),
+      outlineVariant: Color(0xFF3C2859),
+      secondaryContainer: Color(0xFF33184A),
     ),
-    aurora: [Color(0xFF22D3EE), Color(0xFF06B6D4), Color(0xFFA78BFA)],
-    accent: [Color(0xFF06B6D4), Color(0xFFA78BFA)],
-    downTintDark: Color(0xFF22D3EE),
-    upTintDark: Color(0xFFA78BFA),
-    downTintLight: Color(0xFF0891B2),
-    upTintLight: Color(0xFF7C3AED),
-    textPrimaryDark: Color(0xFFE0F7FB),
-    textSecondaryDark: Color(0xFF8FCBD6),
-    textTertiaryDark: Color(0xFF6FA3AE),
-    primaryDark: Color(0xFF06B6D4),
-    backgroundDark: Color(0xFF070B0F),
-    cardDark: Color(0xFF0D1420),
-    borderDark: Color(0xFF1A2840),
-    primaryLight: Color(0xFF0891B2),
-    backgroundLight: Color(0xFFECFEFF),
+    aurora: [Color(0xFFF0ABFC), Color(0xFFE879F9), Color(0xFF22D3EE)],
+    accent: [Color(0xFFE879F9), Color(0xFF22D3EE)],
+    downTintDark: Color(0xFFE879F9),
+    upTintDark: Color(0xFF22D3EE),
+    downTintLight: Color(0xFFC026D3),
+    upTintLight: Color(0xFF0891B2),
+    textPrimaryDark: Color(0xFFF8EBFE),
+    textSecondaryDark: Color(0xFFC9A6DC),
+    textTertiaryDark: Color(0xFF9877AD),
+    primaryDark: Color(0xFFE879F9),
+    backgroundDark: Color(0xFF0D0714),
+    cardDark: Color(0xFF160D22),
+    borderDark: Color(0xFF341E4D),
+    primaryLight: Color(0xFFC026D3),
+    backgroundLight: Color(0xFFFDF4FF),
     cardLight: Color(0xFFFFFFFF),
-    borderLight: Color(0xFFA5F3FC),
+    borderLight: Color(0xFFF0ABFC),
   ),
 ];
 
@@ -713,12 +699,12 @@ TextTheme buildBfClashTextTheme({
   if (brightness != Brightness.dark) return base;
 
   // 暗黑模式全局彻底消除生硬惨白：文字色跟随当前预设，
-  // 默认沿用冰月白 + 雾感紫蓝灰。
+  // 非预设自定义色/动态取色使用中性碳灰高对比文字，避免与主色混搭。
   final preset = bfclashThemePresetFor(color);
-  final primaryTextColor = preset?.textPrimaryDark ?? const Color(0xFFEDE9FE);
+  final primaryTextColor = preset?.textPrimaryDark ?? const Color(0xFFE8EDF2);
   final secondaryTextColor =
-      preset?.textSecondaryDark ?? const Color(0xFFA5B4FC);
-  final tertiaryTextColor = preset?.textTertiaryDark ?? const Color(0xFF8E96B8);
+      preset?.textSecondaryDark ?? const Color(0xFF9AA6B2);
+  final tertiaryTextColor = preset?.textTertiaryDark ?? const Color(0xFF6E7B88);
 
   return base.copyWith(
     displayLarge: base.displayLarge?.copyWith(color: primaryTextColor),
@@ -741,7 +727,7 @@ TextTheme buildBfClashTextTheme({
 
 /// 按当前预设构建 [BfClashAccent]。
 ///
-/// 全部 13 套预设及自定义取色在深/浅色模式下均统一启用精密遥测样式骨架，
+/// 全部 12 套预设及自定义取色在深/浅色模式下均统一启用精密遥测样式骨架与主题专属标题色，
 /// 同时保留原有派对/极光主题的渐变装饰与各自独立色板。
 BfClashAccent buildBfClashAccent({
   required Color color,
@@ -752,12 +738,16 @@ BfClashAccent buildBfClashAccent({
       ? const Color(0xFF10B981)
       : const Color(0xFF059669);
   if (preset == null) {
+    final customTitleGradient = brightness == Brightness.dark
+        ? [Color.lerp(color, Colors.white, 0.45)!, color]
+        : [color, Color.lerp(color, const Color(0xFF0F172A), 0.35)!];
     return BfClashAccent(
       aurora: null,
       accent: null,
       softLabel: brightness == Brightness.dark
           ? Color.lerp(color, Colors.white, 0.45)!
           : color,
+      titleGradient: customTitleGradient,
       isTelemetry: true,
       preservePresetSurfaces: false,
       downTint: color,
@@ -772,10 +762,16 @@ BfClashAccent buildBfClashAccent({
     );
   }
   if (brightness != Brightness.dark) {
+    final lightTitleEnd = Color.lerp(
+      preset.primaryLight,
+      const Color(0xFF0F172A),
+      0.32,
+    )!;
     return BfClashAccent(
       aurora: null,
       accent: null,
       softLabel: preset.primaryLight,
+      titleGradient: [preset.primaryLight, lightTitleEnd],
       isTelemetry: true,
       downTint: preset.downTintLight ?? preset.primaryLight,
       upTint:
@@ -789,10 +785,14 @@ BfClashAccent buildBfClashAccent({
       statusGood: preset.statusGoodLight ?? defaultGood,
     );
   }
+  final darkTitleGradient =
+      preset.aurora ??
+      [Color.lerp(preset.primaryDark, Colors.white, 0.42)!, preset.primaryDark];
   return BfClashAccent(
     aurora: preset.aurora,
     accent: preset.accent,
     softLabel: preset.textSecondaryDark,
+    titleGradient: darkTitleGradient,
     isTelemetry: true,
     preservePresetSurfaces: true,
     downTint: preset.downTintDark ?? preset.primaryDark,

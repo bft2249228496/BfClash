@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:bfclash/common/common.dart';
 import 'package:bfclash/enum/enum.dart';
 import 'package:bfclash/models/models.dart';
+import 'package:bfclash/plugins/app.dart';
 import 'package:bfclash/providers/config.dart';
 import 'package:bfclash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,20 +37,24 @@ class ThemeView extends StatelessWidget {
     final appLocalizations = context.appLocalizations;
     return BaseScaffold(
       title: appLocalizations.theme,
-      body: const CustomScrollView(
+      body: CustomScrollView(
         slivers: [
-          _ThemeModeItem(),
-          SliverToBoxAdapter(child: SizedBox(height: 16)),
-          _BfClashPresetItem(),
-          SliverToBoxAdapter(child: SizedBox(height: 16)),
-          _PrimaryColorItem(),
-          SliverToBoxAdapter(child: SizedBox(height: 24)),
-          SliverToBoxAdapter(
+          const _ThemeModeItem(),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const _BfClashPresetItem(),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const _PrimaryColorItem(),
+          if (system.isAndroid) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            const _AppIconItem(),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          const SliverToBoxAdapter(
             child: SettingsGroupCard(
               children: [_PrueBlackItem(), _TextScaleFactorItem()],
             ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: 32)),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
       ),
     );
@@ -289,6 +294,172 @@ class _BfClashPresetItem extends ConsumerWidget {
   }
 }
 
+class _AppIconOption {
+  const _AppIconOption({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.asset,
+  });
+
+  final String id;
+  final String name;
+  final String subtitle;
+  final String asset;
+}
+
+const _appIconOptions = <_AppIconOption>[
+  _AppIconOption(
+    id: 'carbon',
+    name: 'Carbon 示波',
+    subtitle: '默认 · 支持系统主题色',
+    asset: 'assets/images/icons/carbon.png',
+  ),
+  _AppIconOption(
+    id: 'pulse',
+    name: '遥测脉冲',
+    subtitle: '六边形隧道徽章',
+    asset: 'assets/images/icons/pulse.png',
+  ),
+  _AppIconOption(
+    id: 'titanium',
+    name: '钛银机械',
+    subtitle: '冷白顶杠 · 状态光点',
+    asset: 'assets/images/icons/titanium.png',
+  ),
+  _AppIconOption(
+    id: 'party',
+    name: '黑曜派对',
+    subtitle: '经典蓝紫怀旧',
+    asset: 'assets/images/icons/party.png',
+  ),
+];
+
+class _AppIconItem extends StatefulWidget {
+  const _AppIconItem();
+
+  @override
+  State<_AppIconItem> createState() => _AppIconItemState();
+}
+
+class _AppIconItemState extends State<_AppIconItem> {
+  String _currentIconId = 'carbon';
+  bool _switching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentIcon();
+  }
+
+  Future<void> _loadCurrentIcon() async {
+    final iconId = await app?.getAppIcon();
+    if (!mounted || iconId == null) return;
+    setState(() {
+      _currentIconId = iconId;
+    });
+  }
+
+  Future<void> _selectIcon(_AppIconOption option) async {
+    if (_switching || option.id == _currentIconId) return;
+    setState(() {
+      _switching = true;
+    });
+    final ok = await app?.setAppIcon(option.id) ?? false;
+    if (!mounted) return;
+    setState(() {
+      if (ok) {
+        _currentIconId = option.id;
+      }
+      _switching = false;
+    });
+    if (ok) {
+      await app?.tip('已切换为「${option.name}」图标，桌面可能需要几秒刷新');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SliverToBoxAdapter(
+      child: ItemCard(
+        info: const Info(label: '应用图标', iconData: Icons.apps_rounded),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: LayoutBuilder(
+            builder: (_, constraints) {
+              final tileWidth = constraints.maxWidth < 520
+                  ? (constraints.maxWidth - 12) / 2
+                  : (constraints.maxWidth - 36) / 4;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final option in _appIconOptions)
+                    SizedBox(
+                      width: tileWidth,
+                      child: CommonCard(
+                        isSelected: option.id == _currentIconId,
+                        onPressed: () => _selectIcon(option),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.asset(
+                                  option.asset,
+                                  width: 36,
+                                  height: 36,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      option.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context
+                                          .textTheme
+                                          .titleSmall
+                                          ?.toSoftBold,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      option.subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PrimaryColorItem extends ConsumerStatefulWidget {
   const _PrimaryColorItem();
 
@@ -311,6 +482,7 @@ class _PrimaryColorItemState extends ConsumerState<_PrimaryColorItem> {
         primaryColors: defaultPrimaryColors,
         primaryColor: defaultPrimaryColor,
         schemeVariant: DynamicSchemeVariant.content,
+        paletteRevision: bfclashThemePaletteRevision,
       );
     });
   }
