@@ -32,10 +32,12 @@
 
 ## 🌟 Highlights
 
-- 🎨 **Precision Telemetry UI & 12 Curated Themes**: Ships with 12 distinct light/dark theme pairs (**Carbon, Amber, Glacier, Party, Slate, Dracula, Sakura, Sunset, Ocean, Obsidian, Ember, Neon**) plus custom color seeding, featuring unified telemetry cards, protocol pills, 4-bar latency meters, tabular numeric readouts, theme-matched gradient headers, and switchable Android app icons (with Android 13+ monochrome themed icon support).
-- 📱 **Cross-Platform Experience**: Powered by Flutter 3.x with tailored layouts for Android (ARM64 / ARMv7 / x86_64) and Windows desktop (AMD64).
-- ⚡ **High-Performance Mihomo Core**: Integrates the Clash.Meta / Mihomo core supporting modern proxy protocols, flexible routing rules, low memory footprint, and smart GC.
-- 🛡️ **Ready Out of the Box**: Automatic subscription updates, WebDAV cloud sync, Tailscale integration, per-app access control, and provider/VPS custom sorting.
+- 🎨 **Precision Telemetry UI & 12 Curated Themes**: Ships with 12 distinct dark/light theme pairs (**Carbon [Default], Amber, Glacier, Party, Slate, Dracula, Sakura, Sunset, Ocean, Obsidian, Ember, Neon**) plus custom color seeding, featuring unified telemetry cards, theme-matched gradient headers, compact protocol pills, 4-bar latency meters, tabular numeric readouts, and switchable Android app icons (including Android 13+ monochrome themed icon support).
+- 🌐 **Built-in Tailscale Networking**: Native Tailscale integration (compatible with official Tailscale and self-hosted Headscale) lets you reach private LAN/mesh devices alongside proxy routing without installing a separate VPN client or toggling VPN slots.
+- 🧩 **Embedded Local Sub-Store**: Built-in local Sub-Store engine for aggregating subscriptions, converting formats, filtering nodes, and running custom scripts directly inside the app—no external third-party backend required.
+- 🔄 **Seamless In-App Updates**: Built-in update checker with integrity verification and direct download/install on both Windows and Android—upgrade end-to-end without leaving the app or opening a browser.
+- 🗂️ **Custom Provider & VPS Drag-and-Drop Sorting**: Reorder proxy providers and individual VPS groups via drag-and-drop, with automatic latency-based sorting inside each group for effortless navigation across large node lists.
+- ⚡ **High-Performance Mihomo Core & Cross-Platform Coverage**: Built with Flutter 3.x and Clash.Meta (Mihomo) for Windows (AMD64) and Android (ARM64 / ARMv7 / x86_64), complete with scheduled subscription sync, WebDAV cloud backup, per-app proxy routing, and fine-grained access control.
 
 ---
 
