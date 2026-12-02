@@ -824,11 +824,9 @@ packages:
   launch_at_startup:
     dependency: "direct main"
     description:
-      path: "."
-      ref: e930ce65c5804343103447e01d39fccabedc8681
-      resolved-ref: e930ce65c5804343103447e01d39fccabedc8681
-      url: "https://github.com/chen08209/launch_at_startup.git"
-    source: git
+      path: "third_party/launch_at_startup"
+      relative: true
+    source: path
     version: "0.5.1"
   leak_tracker:
     dependency: transitive
@@ -1792,11 +1790,9 @@ packages:
   window_manager:
     dependency: "direct main"
     description:
-      path: "packages/window_manager"
-      ref: "v0.5.1-flclash.3"
-      resolved-ref: "4c7dcf9b6b0658a83ce77ad8c3e480952d190d3a"
-      url: "https://github.com/chen08209/window_manager"
-    source: git
+      path: "third_party/window_manager"
+      relative: true
+    source: path
     version: "0.5.1"
   windows_file_picker:
     dependency: transitive
@@ -1833,11 +1829,9 @@ packages:
   yaml_writer:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "79c78a44ec9c2f5f5f97da1a65610c6fb2ead8b3"
-      resolved-ref: "79c78a44ec9c2f5f5f97da1a65610c6fb2ead8b3"
-      url: "https://github.com/chen08209/yaml_writer"
-    source: git
+      path: "third_party/yaml_writer"
+      relative: true
+    source: path
     version: "2.1.0"
 sdks:
   dart: ">=3.13.0 <4.0.0"

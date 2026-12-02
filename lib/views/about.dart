@@ -85,7 +85,7 @@ class AboutView extends ConsumerWidget {
           subtitle: Text(appLocalizations.aboutCoreProject),
           onTap: () {
             dialogs.openUrl(
-              'https://github.com/chen08209/Clash.Meta/tree/BfClash',
+              'https://github.com/bft2249228496/Clash.Meta/tree/FlClash',
             );
           },
           trailing: const Icon(Icons.launch),
