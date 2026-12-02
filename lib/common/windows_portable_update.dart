@@ -97,6 +97,7 @@ List<String> buildWindowsShellIconRefreshArguments({
   return [
     '-NoProfile',
     '-NonInteractive',
+    '-STA',
     '-WindowStyle',
     'Hidden',
     '-ExecutionPolicy',
@@ -120,39 +121,102 @@ Future<void> refreshWindowsShellIcons({
   } catch (_) {}
 }
 
-const _shellIconRefreshScriptTemplate = r'''
-$ErrorActionPreference = 'SilentlyContinue'
+const _shellIconRefreshScriptTemplate =
+    r'''
+$ErrorActionPreference = 'Stop'
 $exe = [IO.Path]::GetFullPath([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(__EXE__)))
-$roots = @(
-  [Environment]::GetFolderPath('Desktop'),
+''' +
+    _refreshShellIconsFunction +
+    r'''
+$dir = [IO.Path]::GetDirectoryName($exe)
+$key = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($dir.ToLowerInvariant())))).Replace('-', '')
+$mutex = $null
+$locked = $false
+try {
+  $mutex = [Threading.Mutex]::OpenExisting('Global\BfClashUpdate-' + $key)
+  $locked = $mutex.WaitOne([TimeSpan]::FromSeconds(30))
+  if (-not $locked) { $mutex.Dispose(); return }
+} catch [Threading.AbandonedMutexException] {
+  $locked = $true
+} catch [Threading.WaitHandleCannotBeOpenedException], [UnauthorizedAccessException] {}
+try { Refresh-ShellIcons $exe } finally {
+  if ($locked) { $mutex.ReleaseMutex() }
+  if ($mutex) { $mutex.Dispose() }
+}
+''';
+
+const _refreshShellIconsFunction = r'''
+function Refresh-ShellIcons([string] $appExe, [string[]] $roots = @(
+  [Environment]::GetFolderPath('DesktopDirectory'),
   [Environment]::GetFolderPath('CommonDesktopDirectory'),
   [Environment]::GetFolderPath('Programs'),
   [Environment]::GetFolderPath('CommonPrograms'),
   (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar')
-) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
-if ($roots.Count -gt 0) {
+)) {
+  $appDir = [IO.Path]::GetDirectoryName($appExe)
+  $iconDir = Join-Path $appDir 'shell-icons'
+  $bundled = Join-Path $appDir 'data\flutter_assets\assets\images\icon.ico'
+  if (-not (Test-Path -LiteralPath $bundled -PathType Leaf)) { return }
+  $hash = (Get-FileHash -LiteralPath $bundled -Algorithm SHA256).Hash
+  $icon = Join-Path $iconDir ($hash + '.ico')
+  if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) { return }
+  $location = $icon + ',0'
+
+  Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class BfShellNotify {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct FileInfo {
+    public IntPtr icon;
+    public int index;
+    public uint attributes;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string displayName;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string typeName;
+  }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+  private static extern IntPtr SHGetFileInfoW(string path, uint attributes, out FileInfo info, uint size, uint flags);
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+  private static extern void SHUpdateImageW(string path, int index, uint flags, int imageIndex);
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+  public static extern void SHChangeNotify(int eventId, uint flags, string path, IntPtr unused);
+  public static void RefreshEmbeddedIcon(string path) {
+    FileInfo info;
+    if (SHGetFileInfoW(path, 0, out info, (uint)Marshal.SizeOf(typeof(FileInfo)), 0x4000) != IntPtr.Zero) {
+      SHUpdateImageW(path, 0, 0, info.index);
+    }
+  }
+}
+"@
+  [BfShellNotify]::RefreshEmbeddedIcon($appExe)
+  [BfShellNotify]::SHChangeNotify(0x2000, 5, $appExe, [IntPtr]::Zero)
   $shell = New-Object -ComObject WScript.Shell
   try {
-    foreach ($root in $roots) {
-      foreach ($link in @(Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue)) {
+    foreach ($root in ($roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
+      foreach ($link in (Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue)) {
         try {
           $shortcut = $shell.CreateShortcut($link.FullName)
-          if ($shortcut.TargetPath -and ($shortcut.TargetPath -ieq $exe)) {
-            $shortcut.IconLocation = $exe + ',0'
+          if (-not $shortcut.TargetPath -or [IO.Path]::GetFullPath($shortcut.TargetPath) -ine $appExe) { continue }
+          $oldIcon = ($shortcut.IconLocation -replace ',\s*-?\d+$', '').Trim('"')
+          if ($oldIcon -and $oldIcon -ine $appExe -and $oldIcon -ine $bundled -and
+              ([IO.Path]::GetDirectoryName($oldIcon) -ine $iconDir -or [IO.Path]::GetFileName($oldIcon) -notmatch '^[0-9a-f]{64}\.ico$')) { continue }
+          if ($shortcut.IconLocation -ine $location) {
+            $shortcut.IconLocation = $location
             $shortcut.Save()
           }
-        } catch {}
+        } catch {
+          Write-Warning ('could not refresh shortcut: ' + $link.Name + ': ' + $_.Exception.Message)
+        } finally {
+          if ($shortcut -and $shortcut.TargetPath -ieq $appExe) {
+            [BfShellNotify]::SHChangeNotify(0x2000, 5, $link.FullName, [IntPtr]::Zero)
+          }
+          $shortcut = $null
+        }
       }
     }
   } finally {
     [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell)
   }
-}
-Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class BfShellNotify {[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e,uint f,IntPtr i1,IntPtr i2);}'
-[BfShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
-$ie4 = Join-Path $env:WINDIR 'System32\ie4uinit.exe'
-if (Test-Path -LiteralPath $ie4) {
-  Start-Process -FilePath $ie4 -ArgumentList '-show' -WindowStyle Hidden | Out-Null
 }
 ''';
 
@@ -247,7 +311,8 @@ Future<void> _waitForPreparation(File prepared) async {
   throw MessageException(currentAppLocalizations.windowsUpdateLaunchFailed);
 }
 
-const _scriptTemplate = r'''
+const _scriptTemplate =
+    r'''
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $env:PSModulePath = Join-Path $PSHOME 'Modules'
@@ -483,41 +548,9 @@ function Update-DisplayVersion {
     }
   }
 }
-function Refresh-ShellIcons {
-  $roots = @(
-    [Environment]::GetFolderPath('Desktop'),
-    [Environment]::GetFolderPath('CommonDesktopDirectory'),
-    [Environment]::GetFolderPath('Programs'),
-    [Environment]::GetFolderPath('CommonPrograms'),
-    (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar')
-  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
-  if ($roots.Count -gt 0) {
-    $shell = New-Object -ComObject WScript.Shell
-    try {
-      foreach ($root in $roots) {
-        foreach ($link in @(Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue)) {
-          try {
-            $shortcut = $shell.CreateShortcut($link.FullName)
-            if ($shortcut.TargetPath -and ($shortcut.TargetPath -ieq $exe)) {
-              $shortcut.IconLocation = $exe + ',0'
-              $shortcut.Save()
-              L ('refreshed shortcut icon: ' + $link.FullName)
-            }
-          } catch {}
-        }
-      }
-    } finally {
-      [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell)
-    }
-  }
-  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class BfShellNotify {[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e,uint f,IntPtr i1,IntPtr i2);}' -ErrorAction SilentlyContinue
-  [BfShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
-  $ie4 = Join-Path $env:WINDIR 'System32\ie4uinit.exe'
-  if (Test-Path -LiteralPath $ie4) {
-    Start-Process -FilePath $ie4 -ArgumentList '-show' -WindowStyle Hidden | Out-Null
-  }
-  L 'shell icon cache refresh triggered'
-}
+''' +
+    _refreshShellIconsFunction +
+    r'''
 try {
   if (-not $exe.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetDirectoryName($dir) -eq $null) { throw 'invalid install path' }
   $keyBytes = [Text.Encoding]::UTF8.GetBytes($dir.ToLowerInvariant())
@@ -595,7 +628,7 @@ try {
   Remove-Item -LiteralPath $pending -Force
   Remove-Item -LiteralPath $health -Force -ErrorAction SilentlyContinue
   try { Update-DisplayVersion } catch { L ('display version update failed: ' + $_) }
-  try { Refresh-ShellIcons } catch { L ('shell icon refresh failed: ' + $_) }
+  try { Refresh-ShellIcons $exe } catch { L ('shell icon refresh failed: ' + $_) }
   Retain-Backups
   if ($downloadDir -and [IO.Path]::GetFileName($downloadDir) -match '^bfclash-update-[a-f0-9]{64}$' -and [IO.Path]::GetDirectoryName($zip) -ieq $downloadDir -and -not $dir.StartsWith($downloadDir + '\', [StringComparison]::OrdinalIgnoreCase) -and -not $dataDir.StartsWith($downloadDir + '\', [StringComparison]::OrdinalIgnoreCase)) {
     try { Remove-Item -LiteralPath $downloadDir -Recurse -Force } catch { L ('download cleanup deferred: ' + $_) }

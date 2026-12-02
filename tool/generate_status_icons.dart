@@ -11,8 +11,25 @@ const trayBaseSize = 18;
 const trayScales = [1, 2, 3, 4];
 const appIconSource = 'assets/images/icon.png';
 const appIconOutput = 'windows/runner/resources/app_icon.ico';
+const packagedAppIcon = 'assets/images/icon.ico';
 
-Future<void> main() async {
+const windowsTrayColors = {
+  'carbon': '#10B981',
+  'amber': '#D97706',
+  'glacier': '#0E7490',
+  'party': '#6366F1',
+  'slate': '#94A3B8',
+  'dracula': '#C084FC',
+  'sakura': '#FB7185',
+  'sunset': '#FB923C',
+  'ocean': '#38BDF8',
+  'obsidian': '#5EEAD4',
+  'ember': '#EF4444',
+  'neon': '#E879F9',
+};
+
+Future<void> main(List<String> arguments) async {
+  final windowsTrayOnly = arguments.contains('--windows-tray-only');
   final rsvgConvert = await _findExecutable('rsvg-convert');
   if (rsvgConvert == null) {
     stderr.writeln(
@@ -33,16 +50,33 @@ Future<void> main() async {
         exitCode = 1;
         return;
       }
-      await _writeTrayVariants(renderer, source, name);
-      await _writeIco(
-        renderer,
-        source,
-        File('$icoOutputDir/$name.ico'),
-        sizes: trayIcoSizes,
-      );
+      if (!windowsTrayOnly) await _writeTrayVariants(renderer, source, name);
+      final svg = await source.readAsString();
+      for (final theme in windowsTrayColors.entries) {
+        final suffix = theme.key == 'carbon' ? '' : '_${theme.key}';
+        final themedSource = File('${tempDir.path}/$name$suffix.svg');
+        await themedSource.writeAsString(
+          name == 'status_1'
+              ? svg
+              : svg.replaceAll(
+                  RegExp(r'stroke="#[0-9A-Fa-f]{6}"'),
+                  'stroke="${theme.value}"',
+                ),
+        );
+        await _writeIco(
+          renderer,
+          themedSource,
+          File('$icoOutputDir/$name$suffix.ico'),
+          sizes: trayIcoSizes,
+        );
+      }
     }
-    final appIcon = await renderer.wrapRaster(File(appIconSource));
-    await _writeIco(renderer, appIcon, File(appIconOutput));
+    if (!windowsTrayOnly) {
+      final appIcon = await renderer.wrapRaster(File(appIconSource));
+      final output = File(appIconOutput);
+      await _writeIco(renderer, appIcon, output);
+      await output.copy(packagedAppIcon);
+    }
   } finally {
     if (tempDir.existsSync()) {
       await tempDir.delete(recursive: true);

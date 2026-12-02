@@ -90,6 +90,14 @@ install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
 install(FILES "EnableLoopback.exe" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
+set(SHELL_ICON_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../assets/images/icon.ico")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SHELL_ICON_SOURCE}")
+file(SHA256 "${SHELL_ICON_SOURCE}" SHELL_ICON_HASH)
+install(FILES "${SHELL_ICON_SOURCE}"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}/shell-icons"
+  RENAME "${SHELL_ICON_HASH}.ico"
+  COMPONENT Runtime)
+
 # Ship the MSVC runtime next to the executable. Neither the installer nor the
 # portable archive can assume a machine already carries VCRedist, and without
 # these the app cannot start at all.

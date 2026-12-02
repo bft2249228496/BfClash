@@ -57,7 +57,8 @@ void main() {
     expect(script, contains('Wait-RestoredApp'));
     expect(script, contains('Refresh-ShellIcons'));
     expect(script, contains('SHChangeNotify'));
-    expect(script, contains('ie4uinit.exe'));
+    expect(script, contains('SHUpdateImageW'));
+    expect(script, contains('Get-FileHash'));
     expect(script, contains(r'$env:WINDIR'));
     expect(script, contains(r"'bfclash-portable-update.log'"));
     expect(script, isNot(contains('__ZIP__')));
@@ -100,7 +101,8 @@ void main() {
       }
       final script = String.fromCharCodes(units);
       expect(script, contains('SHChangeNotify'));
-      expect(script, contains('ie4uinit.exe'));
+      expect(script, contains('SHUpdateImageW'));
+      expect(script, contains('Get-FileHash'));
       expect(script, contains('WScript.Shell'));
       expect(
         script,

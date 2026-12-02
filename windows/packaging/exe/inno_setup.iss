@@ -26,6 +26,19 @@ SignedUninstaller=yes
 #endif
 
 [Code]
+function ShortcutIcon(Param: String): String;
+var
+  IconSource, IconPath: String;
+begin
+  Result := ExpandConstant('{app}\{{EXECUTABLE_NAME}}');
+  IconSource := ExpandConstant('{app}\data\flutter_assets\assets\images\icon.ico');
+  if FileExists(IconSource) then
+  begin
+    IconPath := ExpandConstant('{app}\shell-icons\') + GetSHA256OfFile(IconSource) + '.ico';
+    if FileExists(IconPath) then Result := IconPath;
+  end;
+end;
+
 procedure UnregisterHelperService;
 var
   HelperPath: String;
@@ -96,7 +109,7 @@ Source: "{{SOURCE_DIR}}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
-Name: "{autoprograms}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"
-Name: "{autodesktop}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"; Tasks: desktopicon
+Name: "{autoprograms}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"; IconFilename: "{code:ShortcutIcon}"
+Name: "{autodesktop}\\{{DISPLAY_NAME}}"; Filename: "{app}\\{{EXECUTABLE_NAME}}"; IconFilename: "{code:ShortcutIcon}"; Tasks: desktopicon
 [Run]
 Filename: "{app}\\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: {% if PRIVILEGES_REQUIRED == 'admin' %}runascurrentuser{% endif %} nowait postinstall skipifsilent
