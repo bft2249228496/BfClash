@@ -38,6 +38,7 @@ WindowsPortableUpdatePlan buildWindowsPortableUpdatePlan({
   String encode(String value) => base64Encode(utf8.encode(value));
 
   final script = _scriptTemplate
+      .replaceFirst('__REFRESH_SHELL_ICONS__', _refreshShellIconsFunction)
       .replaceFirst('__PARENT_PID__', '$parentProcessId')
       .replaceFirst('__ZIP__', "'${encode(zipPath)}'")
       .replaceFirst('__DIR__', "'${encode(installDirectory)}'")
@@ -311,8 +312,7 @@ Future<void> _waitForPreparation(File prepared) async {
   throw MessageException(currentAppLocalizations.windowsUpdateLaunchFailed);
 }
 
-const _scriptTemplate =
-    r'''
+const _scriptTemplate = r'''
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $env:PSModulePath = Join-Path $PSHOME 'Modules'
@@ -548,9 +548,7 @@ function Update-DisplayVersion {
     }
   }
 }
-''' +
-    _refreshShellIconsFunction +
-    r'''
+__REFRESH_SHELL_ICONS__
 try {
   if (-not $exe.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetDirectoryName($dir) -eq $null) { throw 'invalid install path' }
   $keyBytes = [Text.Encoding]::UTF8.GetBytes($dir.ToLowerInvariant())

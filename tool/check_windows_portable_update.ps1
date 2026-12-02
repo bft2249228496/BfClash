@@ -1,10 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $repository = Split-Path $PSScriptRoot -Parent
-$source = Get-Content (Join-Path $repository 'lib/common/windows_portable_update.dart') -Raw
-$template = [regex]::Match($source, "(?s)const _scriptTemplate = r'''\r?\n(.*?)''';").Groups[1].Value
-if (-not $template) { throw 'Portable updater template not found' }
-$template = $template.Replace("`r`n", "`n")
+. (Join-Path $PSScriptRoot 'src/windows_portable_update_template.ps1')
+$template = Get-PortableUpdateTemplate
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ('bfclash-update-fixtures-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $testRoot | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
-$source = Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) 'lib/common/windows_portable_update.dart') -Raw
-$template = [regex]::Match($source, "(?s)const _scriptTemplate = r'''\r?\n(.*?)''';").Groups[1].Value
+. (Join-Path $PSScriptRoot 'src/windows_portable_update_template.ps1')
+$template = Get-PortableUpdateTemplate
 $tokens = $null; $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseInput($template, [ref]$tokens, [ref]$parseErrors)
 $function = $ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Wait-AppReady'}, $true)
