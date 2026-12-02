@@ -1,5 +1,5 @@
 <p align="center">
-  <b>简体中文</b> &nbsp;|&nbsp; <a href="README.md">English</a>
+  <a href="README.md">简体中文</a> &nbsp;|&nbsp; <b>English</b>
 </p>
 
 <p align="center">
@@ -9,312 +9,320 @@
 <h1 align="center">BfClash</h1>
 
 <p align="center">
-  <strong>一款现代化、高颜值、采用精密遥测双端美学的跨平台 Clash 代理客户端。</strong>
+  <strong>A modern, cross-platform Clash proxy client crafted with Precision Telemetry aesthetics.</strong><br>
+  Built with Flutter and the Clash.Meta (Mihomo) core for clarity, speed, and refined daily usability.
 </p>
 
 <p align="center">
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=10B981" alt="最新版本"></a>
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=0E7490" alt="总下载量"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=334155" alt="开源许可"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=10B981" alt="Latest Release"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=0E7490" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=334155" alt="License"></a>
 </p>
 
 ---
 
-> ### 📌 项目定位与免责声明 (Notice & Disclaimer)
-> 1. **纯个人自用定制**：本项目为作者业余时间基于 FlClash 根据自身喜好与审美深度定制的客户端，仅供个人学习、技术研究与日常自用。
-> 2. **无维护与客服义务**：作者日常工作繁忙，**不承诺、不保证处理任何功能定制需求、特性开发或售后技术支持**。
-> 3. **随缘迭代与维护**：代码与发版完全按作者本人的实际需求和闲暇时间随缘更新，不保证更新频次、长期维护承诺或服务稳定性（SLA）。
-> 4. **欢迎自行 Fork**：如果你有不同的功能想法或改进诉求，欢迎在遵守 GPL-3.0 协议的前提下自由 Fork 修改并自行构建。
-> 5. **免责条款**：本项目按“现状 (AS IS)”提供，不提供任何明示或暗示的担保，作者不对使用本项目产生的任何间接或直接后果承担连带责任。
+> ### 📌 Project Notice & Disclaimer
+> 1. **Personal Customization**: This project is a personal fork based on FlClash, customized according to the author's own preferences and design taste for daily use and learning.
+> 2. **Maintenance & Support**: Feature requests, bug fixes, and technical support are handled strictly on a best-effort basis with no guarantees or SLA.
+> 3. **Release Cadence**: Updates and releases depend on the author's availability and needs; there is no fixed schedule or long-term roadmap.
+> 4. **Forks Welcome**: Feel free to fork this repository and build your own customized version under the GPL-3.0 license.
+> 5. **Disclaimer**: This software is provided "AS IS", without warranty of any kind. The author assumes no liability for any damages or issues arising from its use.
 
 ---
 
-## 🌟 核心亮点
+## 🌟 Highlights
 
-- 🎨 **精密遥测双端美学 & 12 套精调主题矩阵**：内置 **Carbon、Amber、Glacier、Party、Slate、Dracula、Sakura、Sunset、Ocean、Obsidian、Ember、Neon** 共 12 套深浅双模式精密遥测主题，并支持任意自定义取色一键切换；全主题统一遥测卡片骨架、节点协议简写徽章、4 格信号强度柱、等宽对齐数值与主题主色图标。
-- 📱 **全平台覆盖与响应式布局**：基于 Flutter 3.x，针对 Android 手机、平板、折叠屏及桌面端提供统一的自适应交互体验。
-- ⚡ **强悍内芯驱动**：集成 Clash.Meta / Mihomo 最新核心，深度支持各种主流分流规则、协议解析与快速延迟测试。
-- 🛡️ **纯粹安全、开箱即用**：订阅一键导入、定时同步更新、WebDAV 多端同步、Tailscale 组网、应用分流与规则策略自定义。
+- 🎨 **Precision Telemetry UI & 12 Curated Themes**: Ships with 12 distinct light/dark theme pairs (**Carbon, Amber, Glacier, Party, Slate, Dracula, Sakura, Sunset, Ocean, Obsidian, Ember, Neon**) plus custom color seeding, featuring unified telemetry cards, protocol pills, 4-bar latency meters, tabular numeric readouts, theme-matched gradient headers, and switchable Android app icons (with Android 13+ monochrome themed icon support).
+- 📱 **Cross-Platform Experience**: Powered by Flutter 3.x with tailored layouts for Android (ARM64 / ARMv7 / x86_64) and Windows desktop (AMD64).
+- ⚡ **High-Performance Mihomo Core**: Integrates the Clash.Meta / Mihomo core supporting modern proxy protocols, flexible routing rules, low memory footprint, and smart GC.
+- 🛡️ **Ready Out of the Box**: Automatic subscription updates, WebDAV cloud sync, Tailscale integration, per-app access control, and provider/VPS custom sorting.
 
 ---
 
-## 🎨 全套 12 主题画廊与实机预览
+## 🎨 Theme Gallery (12 Themes)
 
-可在「工具 → 主题」中自由切换全部 **12 套精密遥测配色主题**（或任意自定义取色），每一套主题的深浅双模式均已完成对比度、层次、专属渐变标题与主色图标的统一精调。点击任意截图可放大查看高清原图：
+All **12 Precision Telemetry themes** (dark & light modes, plus custom color seeding) are tuned for contrast, surface hierarchy, gradient titles, and unified primary icons across mobile and desktop. Click any screenshot to view full size:
 
-### 📱 移动端全套 12 主题深色画廊
+### 📱 Mobile Gallery (Dark · 4×3)
 
 <table>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-carbon-dark.png" alt="Carbon dark" width="100%" /><br />
-      <sub><b>Carbon</b> <i>(默认)</i> · 碳黑示波绿</sub>
+      <sub><b>Carbon</b> <i>(Default)</i> · Oscilloscope Emerald</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-amber-dark.png" alt="Amber dark" width="100%" /><br />
-      <sub><b>Amber</b> · 黑金暖琥珀</sub>
+      <sub><b>Amber</b> · Obsidian Gold</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-glacier-dark.png" alt="Glacier dark" width="100%" /><br />
-      <sub><b>Glacier</b> · 深海舰桥蓝</sub>
+      <sub><b>Glacier</b> · Deep Bridge Cyan</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-party-dark.png" alt="Party dark" width="100%" /><br />
-      <sub><b>Party</b> · 黑曜派对</sub>
+      <sub><b>Party</b> · Obsidian Indigo</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-slate-dark.png" alt="Slate dark" width="100%" /><br />
-      <sub><b>Slate</b> · 极客石墨</sub>
+      <sub><b>Slate</b> · Graphite Silver</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-dracula-dark.png" alt="Dracula dark" width="100%" /><br />
-      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+      <sub><b>Dracula</b> · Neon Violet</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-sakura-dark.png" alt="Sakura dark" width="100%" /><br />
-      <sub><b>Sakura</b> · 柔和樱霞</sub>
+      <sub><b>Sakura</b> · Soft Blossom</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-sunset-dark.png" alt="Sunset dark" width="100%" /><br />
-      <sub><b>Sunset</b> · 落日暖橘</sub>
+      <sub><b>Sunset</b> · Warm Horizon</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-ocean-dark.png" alt="Ocean dark" width="100%" /><br />
-      <sub><b>Ocean</b> · 清透海盐</sub>
+      <sub><b>Ocean</b> · Sea Salt Blue</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-obsidian-dark.png" alt="Obsidian dark" width="100%" /><br />
-      <sub><b>Obsidian</b> · 极光黑曜</sub>
+      <sub><b>Obsidian</b> · Aurora Teal</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-ember-dark.png" alt="Ember dark" width="100%" /><br />
-      <sub><b>Ember</b> · 绯焰熔岩</sub>
+      <sub><b>Ember</b> · Crimson Lava</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-neon-dark.png" alt="Neon dark" width="100%" /><br />
-      <sub><b>Neon</b> · 霓虹赛博</sub>
+      <sub><b>Neon</b> · Cyber Magenta</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>☀️ 点击展开查看移动端全部 12 套浅色模式画廊</b></summary>
+<summary><b>☀️ Expand Mobile Light Mode Gallery (12 Themes · 4×3)</b></summary>
 <br />
 
 <table>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-carbon-light.png" alt="Carbon light" width="100%" /><br />
-      <sub><b>Carbon</b> <i>(默认)</i> · 钛银机械</sub>
+      <sub><b>Carbon</b> <i>(Default)</i> · Titanium Mechanical</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-amber-light.png" alt="Amber light" width="100%" /><br />
-      <sub><b>Amber</b> · 暖砂墨绿</sub>
+      <sub><b>Amber</b> · Warm Sand & Pine</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-glacier-light.png" alt="Glacier light" width="100%" /><br />
-      <sub><b>Glacier</b> · 冰川电青</sub>
+      <sub><b>Glacier</b> · Glacier Cyan & Contrast Rail</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-party-light.png" alt="Party light" width="100%" /><br />
-      <sub><b>Party</b> · 黑曜派对</sub>
+      <sub><b>Party</b> · Obsidian Indigo</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-slate-light.png" alt="Slate light" width="100%" /><br />
-      <sub><b>Slate</b> · 极客石墨</sub>
+      <sub><b>Slate</b> · Graphite Silver</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-dracula-light.png" alt="Dracula light" width="100%" /><br />
-      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+      <sub><b>Dracula</b> · Neon Violet</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-sakura-light.png" alt="Sakura light" width="100%" /><br />
-      <sub><b>Sakura</b> · 柔和樱霞</sub>
+      <sub><b>Sakura</b> · Soft Blossom</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-sunset-light.png" alt="Sunset light" width="100%" /><br />
-      <sub><b>Sunset</b> · 落日暖橘</sub>
+      <sub><b>Sunset</b> · Warm Horizon</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-ocean-light.png" alt="Ocean light" width="100%" /><br />
-      <sub><b>Ocean</b> · 清透海盐</sub>
+      <sub><b>Ocean</b> · Sea Salt Blue</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-obsidian-light.png" alt="Obsidian light" width="100%" /><br />
-      <sub><b>Obsidian</b> · 极光黑曜</sub>
+      <sub><b>Obsidian</b> · Aurora Teal</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-ember-light.png" alt="Ember light" width="100%" /><br />
-      <sub><b>Ember</b> · 绯焰熔岩</sub>
+      <sub><b>Ember</b> · Crimson Lava</sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/images/themes/mobile-neon-light.png" alt="Neon light" width="100%" /><br />
-      <sub><b>Neon</b> · 霓虹赛博</sub>
+      <sub><b>Neon</b> · Cyber Magenta</sub>
     </td>
   </tr>
 </table>
 
 </details>
 
-### 🖥️ 桌面端全套 12 主题深色画廊
+### 🖥️ Desktop Gallery (Dark · 3×4)
 
 <table>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/carbon-dark.png" alt="Carbon dark" width="100%" /><br />
-      <sub><b>Carbon</b> <i>(默认)</i> · 碳黑示波绿</sub>
+      <sub><b>Carbon</b> <i>(Default)</i> · Oscilloscope Emerald</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/amber-dark.png" alt="Amber dark" width="100%" /><br />
-      <sub><b>Amber</b> · 黑金暖琥珀</sub>
+      <sub><b>Amber</b> · Obsidian Gold</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/glacier-dark.png" alt="Glacier dark" width="100%" /><br />
-      <sub><b>Glacier</b> · 深海舰桥蓝</sub>
+      <sub><b>Glacier</b> · Deep Bridge Cyan</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/party-dark.png" alt="Party dark" width="100%" /><br />
-      <sub><b>Party</b> · 黑曜派对</sub>
+      <sub><b>Party</b> · Obsidian Indigo</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/slate-dark.png" alt="Slate dark" width="100%" /><br />
-      <sub><b>Slate</b> · 极客石墨</sub>
+      <sub><b>Slate</b> · Graphite Silver</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/dracula-dark.png" alt="Dracula dark" width="100%" /><br />
-      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+      <sub><b>Dracula</b> · Neon Violet</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/sakura-dark.png" alt="Sakura dark" width="100%" /><br />
-      <sub><b>Sakura</b> · 柔和樱霞</sub>
+      <sub><b>Sakura</b> · Soft Blossom</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/sunset-dark.png" alt="Sunset dark" width="100%" /><br />
-      <sub><b>Sunset</b> · 落日暖橘</sub>
+      <sub><b>Sunset</b> · Warm Horizon</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/ocean-dark.png" alt="Ocean dark" width="100%" /><br />
-      <sub><b>Ocean</b> · 清透海盐</sub>
+      <sub><b>Ocean</b> · Sea Salt Blue</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/obsidian-dark.png" alt="Obsidian dark" width="100%" /><br />
-      <sub><b>Obsidian</b> · 极光黑曜</sub>
+      <sub><b>Obsidian</b> · Aurora Teal</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/ember-dark.png" alt="Ember dark" width="100%" /><br />
-      <sub><b>Ember</b> · 绯焰熔岩</sub>
+      <sub><b>Ember</b> · Crimson Lava</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/neon-dark.png" alt="Neon dark" width="100%" /><br />
-      <sub><b>Neon</b> · 霓虹赛博</sub>
+      <sub><b>Neon</b> · Cyber Magenta</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>☀️ 点击展开查看桌面端全部 12 套浅色模式画廊</b></summary>
+<summary><b>☀️ Expand Desktop Light Mode Gallery (12 Themes · 3×4)</b></summary>
 <br />
 
 <table>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/carbon-light.png" alt="Carbon light" width="100%" /><br />
-      <sub><b>Carbon</b> <i>(默认)</i> · 钛银机械</sub>
+      <sub><b>Carbon</b> <i>(Default)</i> · Titanium Mechanical</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/amber-light.png" alt="Amber light" width="100%" /><br />
-      <sub><b>Amber</b> · 暖砂墨绿</sub>
+      <sub><b>Amber</b> · Warm Sand & Pine</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/glacier-light.png" alt="Glacier light" width="100%" /><br />
-      <sub><b>Glacier</b> · 冰川电青</sub>
+      <sub><b>Glacier</b> · Glacier Cyan & Contrast Rail</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/party-light.png" alt="Party light" width="100%" /><br />
-      <sub><b>Party</b> · 黑曜派对</sub>
+      <sub><b>Party</b> · Obsidian Indigo</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/slate-light.png" alt="Slate light" width="100%" /><br />
-      <sub><b>Slate</b> · 极客石墨</sub>
+      <sub><b>Slate</b> · Graphite Silver</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/dracula-light.png" alt="Dracula light" width="100%" /><br />
-      <sub><b>Dracula</b> · 霓虹暗紫</sub>
+      <sub><b>Dracula</b> · Neon Violet</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/sakura-light.png" alt="Sakura light" width="100%" /><br />
-      <sub><b>Sakura</b> · 柔和樱霞</sub>
+      <sub><b>Sakura</b> · Soft Blossom</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/sunset-light.png" alt="Sunset light" width="100%" /><br />
-      <sub><b>Sunset</b> · 落日暖橘</sub>
+      <sub><b>Sunset</b> · Warm Horizon</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/ocean-light.png" alt="Ocean light" width="100%" /><br />
-      <sub><b>Ocean</b> · 清透海盐</sub>
+      <sub><b>Ocean</b> · Sea Salt Blue</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="docs/images/themes/obsidian-light.png" alt="Obsidian light" width="100%" /><br />
-      <sub><b>Obsidian</b> · 极光黑曜</sub>
+      <sub><b>Obsidian</b> · Aurora Teal</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/ember-light.png" alt="Ember light" width="100%" /><br />
-      <sub><b>Ember</b> · 绯焰熔岩</sub>
+      <sub><b>Ember</b> · Crimson Lava</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/themes/neon-light.png" alt="Neon light" width="100%" /><br />
-      <sub><b>Neon</b> · 霓虹赛博</sub>
+      <sub><b>Neon</b> · Cyber Magenta</sub>
     </td>
   </tr>
 </table>
 
 </details>
----
-
-## 📥 安装包下载
-
-请前往 [GitHub Releases 页面](https://github.com/bft2249228496/BfClash/releases) 下载适合您设备的安装包：
-
-- 📱 **ARM64 (推荐)**：绝大多数现代主流 Android 手机（64位）
-- 📱 **ARMv7**：老旧 32 位 Android 机型兼容
-- 💻 **x86_64**：PC 模拟器、开发虚拟机或 x86 平板设备
 
 ---
 
-## 👨💻 作者信息
+## 📥 Download & Install
 
-- **作者**：不负 ([@bft2249228496](https://github.com/bft2249228496))
-- **源码仓库**：[https://github.com/bft2249228496/BfClash](https://github.com/bft2249228496/BfClash)
+Grab the latest prebuilt installers from [GitHub Releases](https://github.com/bft2249228496/BfClash/releases):
+
+| Platform / Arch | Package | Recommended For |
+| :--- | :--- | :--- |
+| **Windows (AMD64)** | `.exe` / `.zip` | Windows 10 / 11 64-bit desktop |
+| **Android (ARM64)** | `.apk` | Most modern 64-bit Android phones and tablets |
+| **Android (ARMv7)** | `.apk` | Legacy 32-bit Android devices |
+| **Android (x86_64)** | `.apk` | PC Android emulators, VMs, or x86 tablets |
 
 ---
 
-## 🙏 鸣谢与上游 (Credits & Upstream)
+## 🛠️ Tech Stack
 
-- **[FlClash](https://github.com/chen08209/FlClash)**：本项目 UI 架构与客户端底座基于 FlClash 深度定制与流光重构，感谢原作者 @chen08209 及所有贡献者的卓越工作。
-- **[Mihomo (Clash.Meta)](https://github.com/MetaCubeX/mihomo)**：高性能代理与路由内核。
+- **UI Framework**: [Flutter](https://flutter.dev/) (Material 3 + BfClash Precision Telemetry visual system)
+- **State Management**: [Riverpod](https://riverpod.dev/)
+- **Proxy Core**: [Clash.Meta (Mihomo)](https://github.com/MetaCubeX/mihomo) (Go / Rust native bridge)
+- **CI / CD**: GitHub Actions cross-platform build & automated Release pipeline
 
 ---
 
-## 📄 许可协议
+## 👨‍💻 Author & Credits
 
-本项目遵循 [GPL-3.0 License](LICENSE) 协议开源发布。
+- **Author**: 不负 ([@bft2249228496](https://github.com/bft2249228496))
+- **[FlClash](https://github.com/chen08209/FlClash)**: Upstream UI architecture and client foundation.
+- **[Mihomo (Clash.Meta)](https://github.com/MetaCubeX/mihomo)**: High-performance proxy and routing core.
+
+---
+
+## 📄 License
+
+Released under the [GPL-3.0 License](LICENSE).
