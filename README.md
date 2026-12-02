@@ -1,8 +1,6 @@
-<div>
-
-[**简体中文**](README_zh_CN.md) | [**English**](README.md)
-
-</div>
+<p align="center">
+  <a href="README_zh_CN.md">简体中文</a> &nbsp;|&nbsp; <b>English</b>
+</p>
 
 <p align="center">
   <img src="assets/images/icon.png" width="128" height="128" alt="BfClash Icon" style="border-radius: 28px;">
@@ -11,14 +9,14 @@
 <h1 align="center">BfClash</h1>
 
 <p align="center">
-  <strong>A modern, elegant cross-platform Clash proxy client with Party neon aesthetics.</strong><br>
+  <strong>A modern, elegant cross-platform Clash proxy client with Precision Telemetry aesthetics.</strong><br>
   一款基于 Flutter 与 ClashMeta 内核构建的现代化跨平台代理客户端，专为纯粹、高颜值与极致体验打造。
 </p>
 
 <p align="center">
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=818CF8" alt="Latest Release"></a>
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=38BDF8" alt="Downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=C084FC" alt="License"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=10B981" alt="Latest Release"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=0E7490" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=334155" alt="License"></a>
 </p>
 
 ---

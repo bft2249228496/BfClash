@@ -1,8 +1,6 @@
-<div>
-
-[**English**](README.md) | [**简体中文**](README_zh_CN.md)
-
-</div>
+<p align="center">
+  <b>简体中文</b> &nbsp;|&nbsp; <a href="README.md">English</a>
+</p>
 
 <p align="center">
   <img src="assets/images/icon.png" width="128" height="128" alt="BfClash Icon" style="border-radius: 28px;">
@@ -11,13 +9,13 @@
 <h1 align="center">BfClash</h1>
 
 <p align="center">
-  <strong>一款现代化、高颜值、深度融合 Party 霓虹流光美学的跨平台 Clash 代理客户端。</strong>
+  <strong>一款现代化、高颜值、采用精密遥测双端美学的跨平台 Clash 代理客户端。</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=818CF8" alt="最新版本"></a>
-  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=38BDF8" alt="总下载量"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=C084FC" alt="开源许可"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/v/release/bft2249228496/BfClash?style=flat-square&color=10B981" alt="最新版本"></a>
+  <a href="https://github.com/bft2249228496/BfClash/releases"><img src="https://img.shields.io/github/downloads/bft2249228496/BfClash/total?style=flat-square&logo=github&color=0E7490" alt="总下载量"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bft2249228496/BfClash?style=flat-square&color=334155" alt="开源许可"></a>
 </p>
 
 ---
