@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       APP_BETA: 'true'
       VERSION: ${{ inputs.candidate_version || vars.BFCLASH_MACOS_CANDIDATE_VERSION }}
@@ -46,12 +46,14 @@ jobs:
       - name: Build and verify the macOS application
         run: |
           set -euo pipefail
+          base_version="${VERSION%%-beta.*}"
           flutter build macos --release --dart-define=APP_BETA=true \
-            --build-name "${VERSION%%+*}" --build-number "${VERSION#*+}"
+            --build-name "$base_version" --build-number "${VERSION#*+}"
           app='build/macos/Build/Products/Release/BfClash Beta.app'
           plist="$app/Contents/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.bfclash.client.beta
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "${VERSION#*+}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$base_version"
           test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$SPARKLE_PUBLIC_KEY"
           test "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" = 'https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/beta.xml'
           test -d "$app/Contents/Frameworks/Sparkle.framework"

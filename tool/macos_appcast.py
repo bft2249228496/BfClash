@@ -2,8 +2,10 @@
 
 import argparse
 import base64
+import plistlib
 import re
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
@@ -19,9 +21,18 @@ def make_feed(version: str, archive: Path, signature: str) -> str:
         raise ValueError("The archive name must match the release and architecture")
     if len(base64.b64decode(signature, validate=True)) != 64:
         raise ValueError("Expected a Sparkle Ed25519 signature")
+    beta = "-beta." in release
+    bundle_name = "BfClash Beta" if beta else "BfClash"
+    bundle_id = "com.bfclash.client.beta" if beta else "com.bfclash.client"
+    with zipfile.ZipFile(archive) as update:
+        metadata = plistlib.loads(update.read(f"{bundle_name}.app/Contents/Info.plist"))
+    if (
+        metadata.get("CFBundleIdentifier") != bundle_id
+        or metadata.get("CFBundleVersion") != build
+        or metadata.get("CFBundleShortVersionString") != release.split("-", 1)[0]
+    ):
+        raise ValueError("The archive does not match the update version and channel")
     size = archive.stat().st_size
-    if size == 0:
-        raise ValueError("The update archive is empty")
 
     url = f"https://github.com/bft2249228496/BfClash/releases/download/v{release}/{archive.name}"
     rss = ET.Element("rss", version="2.0")
