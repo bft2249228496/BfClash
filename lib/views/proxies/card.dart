@@ -256,7 +256,7 @@ class ProxyCard extends ConsumerWidget {
                     children: [
                       Flexible(flex: 1, child: _ProxyTypeTag(type: proxy.type)),
                       const SizedBox(width: 6),
-                      Flexible(flex: 0, child: delayText),
+                      Flexible(flex: 2, child: delayText),
                     ],
                   ),
                 ] else
@@ -272,7 +272,8 @@ class ProxyCard extends ConsumerWidget {
                           flex: 1,
                           child: _ProxyTypeTag(type: proxy.type),
                         ),
-                        delayText,
+                        const SizedBox(width: 6),
+                        Flexible(flex: 2, child: delayText),
                       ],
                     ),
                   ),
