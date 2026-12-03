@@ -732,5 +732,12 @@
   "recentlyClosedConnections": "最近終了した接続",
   "connectionLocalRuleHint": "ローカルルールとして保存し、次にルールモードでこのプロファイルを適用したときに有効になります。",
   "connectionRuleSaved": "ローカルルールを保存しました",
-  "connectionRuleExists": "ルールは既に存在します"
+  "connectionRuleExists": "ルールは既に存在します",
+  "delayQueueTimeout": "待機タイムアウト",
+  "delayDnsFailure": "DNS 解決エラー",
+  "delayCertificateFailure": "証明書エラー",
+  "delayHandshakeFailure": "ハンドシェイク失敗",
+  "delayNodeMissing": "ノードが見つかりません",
+  "delayCoreUnavailable": "コアを利用できません",
+  "delayHttpExpected": "{actual}（期待値 {expected}）"
 }

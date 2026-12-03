@@ -6159,6 +6159,76 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Queue timeout`
+  String get delayQueueTimeout {
+    return Intl.message(
+      'Queue timeout',
+      name: 'delayQueueTimeout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS failed`
+  String get delayDnsFailure {
+    return Intl.message(
+      'DNS failed',
+      name: 'delayDnsFailure',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Certificate error`
+  String get delayCertificateFailure {
+    return Intl.message(
+      'Certificate error',
+      name: 'delayCertificateFailure',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Handshake failed`
+  String get delayHandshakeFailure {
+    return Intl.message(
+      'Handshake failed',
+      name: 'delayHandshakeFailure',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Node unavailable`
+  String get delayNodeMissing {
+    return Intl.message(
+      'Node unavailable',
+      name: 'delayNodeMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Core unavailable`
+  String get delayCoreUnavailable {
+    return Intl.message(
+      'Core unavailable',
+      name: 'delayCoreUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{actual} (expected {expected})`
+  String delayHttpExpected(String actual, String expected) {
+    return Intl.message(
+      '$actual (expected $expected)',
+      name: 'delayHttpExpected',
+      desc: '',
+      args: [actual, expected],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

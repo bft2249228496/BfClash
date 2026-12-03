@@ -382,7 +382,7 @@ class _ListHeaderState extends ConsumerState<ListHeader> {
     try {
       await ref
           .read(proxiesActionProvider.notifier)
-          .delayTest(widget.group.all, widget.group.testUrl);
+          .delayTest(widget.group.all, widget.group.testUrl, widget.group.name);
     } finally {
       isLock = false;
     }

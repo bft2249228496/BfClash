@@ -732,5 +732,22 @@
   "recentlyClosedConnections": "Recently closed connections",
   "connectionLocalRuleHint": "Save as a local rule. It takes effect the next time this profile is applied in Rule mode.",
   "connectionRuleSaved": "Local rule saved",
-  "connectionRuleExists": "Rule already exists"
+  "connectionRuleExists": "Rule already exists",
+  "delayQueueTimeout": "Queue timeout",
+  "delayDnsFailure": "DNS failed",
+  "delayCertificateFailure": "Certificate error",
+  "delayHandshakeFailure": "Handshake failed",
+  "delayNodeMissing": "Node unavailable",
+  "delayCoreUnavailable": "Core unavailable",
+  "delayHttpExpected": "{actual} (expected {expected})",
+  "@delayHttpExpected": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  }
 }

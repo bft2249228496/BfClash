@@ -732,5 +732,12 @@
   "recentlyClosedConnections": "最近关闭的连接",
   "connectionLocalRuleHint": "保存为本地附加规则，下次应用此配置并使用规则模式时生效。",
   "connectionRuleSaved": "已保存本地规则",
-  "connectionRuleExists": "规则已存在"
+  "connectionRuleExists": "规则已存在",
+  "delayQueueTimeout": "排队超时",
+  "delayDnsFailure": "DNS 解析失败",
+  "delayCertificateFailure": "证书错误",
+  "delayHandshakeFailure": "握手失败",
+  "delayNodeMissing": "节点已不存在",
+  "delayCoreUnavailable": "内核不可用",
+  "delayHttpExpected": "{actual}（预期 {expected}）"
 }

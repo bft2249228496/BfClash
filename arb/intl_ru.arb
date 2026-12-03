@@ -732,5 +732,12 @@
   "recentlyClosedConnections": "Недавно закрытые соединения",
   "connectionLocalRuleHint": "Локальное правило вступит в силу при следующем применении профиля в режиме правил.",
   "connectionRuleSaved": "Локальное правило сохранено",
-  "connectionRuleExists": "Правило уже существует"
+  "connectionRuleExists": "Правило уже существует",
+  "delayQueueTimeout": "Тайм-аут очереди",
+  "delayDnsFailure": "Ошибка DNS",
+  "delayCertificateFailure": "Ошибка сертификата",
+  "delayHandshakeFailure": "Ошибка рукопожатия",
+  "delayNodeMissing": "Узел не найден",
+  "delayCoreUnavailable": "Ядро недоступно",
+  "delayHttpExpected": "{actual} (ожидалось {expected})"
 }

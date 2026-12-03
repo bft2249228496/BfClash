@@ -41,7 +41,12 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
       CoreMethod.asyncTestDelay => {
         'name': 'DIRECT',
         'url': 'https://example.com',
-        'value': 42,
+        'value': arguments is Map && arguments['group-name'] != null ? -1 : 42,
+        if (arguments is Map && arguments['group-name'] != null) ...{
+          'failure': 'http_status',
+          'httpStatus': 503,
+          'expectedStatus': '204',
+        },
       },
       CoreMethod.getConnections => {
         'connections': [
@@ -217,6 +222,18 @@ void main() {
       await handler.asyncTestDelay('https://example.com', 'DIRECT'),
       const Delay(name: 'DIRECT', url: 'https://example.com', value: 42),
     );
+    final failed = await handler.asyncTestDelay(
+      'https://example.com',
+      'DIRECT',
+      groupName: 'Auto',
+    );
+    expect(
+      handler.calls[CoreMethod.asyncTestDelay],
+      containsPair('group-name', 'Auto'),
+    );
+    expect(failed?.failure, 'http_status');
+    expect(failed?.httpStatus, 503);
+    expect(failed?.expectedStatus, '204');
     expect((await handler.getConnections()).single.id, 'connection-1');
     expect((await handler.getExternalProviders()).single.name, 'provider-1');
     expect(

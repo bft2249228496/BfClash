@@ -185,11 +185,33 @@ int? delay(Ref ref, {required String proxyName, String? testUrl}) {
 }
 
 @riverpod
-bool delayTestPending(Ref ref, {required String proxyName, String? testUrl}) {
+Delay? manualDelayResult(
+  Ref ref, {
+  required String groupName,
+  required String proxyName,
+  String? testUrl,
+}) {
+  final currentTestUrl = ref.watch(realTestUrlProvider(testUrl));
+  final proxy = ref.watch(realSelectedProxyStateProvider(proxyName));
+  final url = proxy.testUrl.takeFirstValid([currentTestUrl]);
+  return ref.watch(
+    manualDelayResultsProvider.select(
+      (results) => results[manualDelayScope(url, groupName)]?[proxy.proxyName],
+    ),
+  );
+}
+
+@riverpod
+bool delayTestPending(
+  Ref ref, {
+  required String proxyName,
+  String? testUrl,
+  String? groupName,
+}) {
   final currentTestUrl = ref.watch(realTestUrlProvider(testUrl));
   final proxyState = ref.watch(realSelectedProxyStateProvider(proxyName));
   final effectiveTestUrl = proxyState.testUrl.takeFirstValid([currentTestUrl]);
-  final key = delayTestKey(effectiveTestUrl, proxyState.proxyName);
+  final key = delayTestKey(effectiveTestUrl, proxyState.proxyName, groupName);
   return ref.watch(
     pendingDelayTestsProvider.select((state) => state.contains(key)),
   );

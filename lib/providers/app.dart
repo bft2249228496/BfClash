@@ -268,6 +268,20 @@ class DelayDataSource extends _$DelayDataSource with AutoDisposeNotifierMixin {
 }
 
 @Riverpod(keepAlive: true)
+class ManualDelayResults extends _$ManualDelayResults {
+  @override
+  Map<String, Map<String, Delay>> build() => {};
+
+  void put(String groupName, Delay delay) {
+    final scope = manualDelayScope(delay.url, groupName);
+    state = {
+      ...state,
+      scope: {...?state[scope], delay.name: delay},
+    };
+  }
+}
+
+@Riverpod(keepAlive: true)
 class PendingDelayTests extends _$PendingDelayTests
     with AutoDisposeNotifierMixin {
   final Map<String, int> _counts = {};

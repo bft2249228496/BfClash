@@ -68,7 +68,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     }
     await ref
         .read(proxiesActionProvider.notifier)
-        .delayTest(group.all, group.testUrl);
+        .delayTest(group.all, group.testUrl, group.name);
   }
 
   Group? get currentGroup {

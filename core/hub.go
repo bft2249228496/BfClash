@@ -30,6 +30,7 @@ import (
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/constant/features"
+	P "github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/listener"
 	"github.com/metacubex/mihomo/log"
@@ -237,8 +238,6 @@ func delayValue(delay uint16) int32 {
 	return int32(delay)
 }
 
-var anyDelayTestStatus utils.IntRanges[uint16]
-
 func delayTestTimeout(milliseconds int64) time.Duration {
 	if milliseconds <= 0 {
 		return defaultDelayTestTimeout
@@ -285,6 +284,66 @@ func delayFailureReason(err error) string {
 	}
 }
 
+type delayPolicyProvider interface {
+	ProbePolicy(url, name string) (string, utils.IntRanges[uint16], time.Duration, bool)
+}
+
+func manualDelayPolicy(proxy constant.Proxy, group outboundgroup.ProxyGroup, url string, timeout time.Duration) (string, utils.IntRanges[uint16], time.Duration) {
+	var candidates []P.ProxyProvider
+	if group != nil {
+		candidates = group.Providers()
+	} else if name := proxy.ProxyInfo().ProviderName; name != "" {
+		if pd := tunnel.Providers()[name]; pd != nil {
+			candidates = []P.ProxyProvider{pd}
+		}
+	}
+	for _, pd := range candidates {
+		policy, ok := pd.(delayPolicyProvider)
+		if !ok || !slices.Contains(pd.Proxies(), proxy) {
+			continue
+		}
+		if probeURL, expected, limit, found := policy.ProbePolicy(url, proxy.Name()); found {
+			if len(expected) != 0 {
+				return probeURL, expected, limit
+			}
+			url, timeout = probeURL, limit
+			break
+		}
+	}
+	expected := "200-299"
+	if url == constant.DefaultTestURL {
+		expected = "204"
+	}
+	status, _ := utils.NewUnsignedRanges[uint16](expected)
+	return url, status, timeout
+}
+
+func manualDelayTarget(params *TestDelayParams, url string) (constant.Proxy, string, utils.IntRanges[uint16], time.Duration) {
+	configMu.Lock()
+	defer configMu.Unlock()
+
+	var group outboundgroup.ProxyGroup
+	var proxy constant.Proxy
+	if parent := lookupProxy(params.GroupName); parent != nil {
+		group, _ = parent.Adapter().(outboundgroup.ProxyGroup)
+	}
+	if group != nil {
+		members := group.Proxies()
+		if index := slices.IndexFunc(members, func(member constant.Proxy) bool {
+			return member.Name() == params.ProxyName
+		}); index >= 0 {
+			proxy = members[index]
+		}
+	} else if params.GroupName == "" || lookupProxy(params.GroupName) != nil {
+		proxy = lookupProxy(params.ProxyName)
+	}
+	if proxy == nil {
+		return nil, "", nil, 0
+	}
+	probeURL, expected, timeout := manualDelayPolicy(proxy, group, url, delayTestTimeout(params.Timeout))
+	return proxy, probeURL, expected, timeout
+}
+
 func handleTestDelay(params *TestDelayParams) *Delay {
 	url := params.TestUrl
 	if url == "" {
@@ -297,14 +356,16 @@ func handleTestDelay(params *TestDelayParams) *Delay {
 	}
 
 	proxyID := sha256.Sum256([]byte(params.ProxyName))
-	proxy := lookupProxy(params.ProxyName)
+	proxy, probeURL, expected, timeout := manualDelayTarget(params, url)
 	if proxy == nil {
+		delayData.Failure = "missing"
 		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x stage=lookup reason=missing", proxyID[:8])
 		reportMissingDelayTestProxy(params.ProxyName)
 		return delayData
 	}
 
-	timeout := delayTestTimeout(params.Timeout)
+	delayData.ProbeURL = probeURL
+	delayData.ExpectedStatus = expected.String()
 
 	// Queueing for a slot and probing the node each get the full timeout.
 	// Sharing one deadline meant a node that waited four seconds behind a
@@ -315,6 +376,7 @@ func handleTestDelay(params *TestDelayParams) *Delay {
 	granted := acquireDelayTestSlot(queueCtx)
 	cancelQueue()
 	if !granted {
+		delayData.Failure = "queue_timeout"
 		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x protocol=%s stage=queue reason=timeout", proxyID[:8], proxy.Type())
 		return delayData
 	}
@@ -323,9 +385,17 @@ func handleTestDelay(params *TestDelayParams) *Delay {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	delay, err := proxy.URLTest(ctx, url, anyDelayTestStatus)
+	delay, status, err := adapter.ProbeURL(ctx, proxy, probeURL)
 	if err != nil {
-		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x protocol=%s stage=probe reason=%s errorType=%T", proxyID[:8], proxy.Type(), delayFailureReason(err), err)
+		delayData.Failure = delayFailureReason(err)
+		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x protocol=%s stage=probe reason=%s errorType=%T", proxyID[:8], proxy.Type(), delayData.Failure, err)
+		return delayData
+	}
+
+	delayData.Status = status
+	if !expected.Check(uint16(status)) {
+		delayData.Failure = "http_status"
+		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x protocol=%s stage=probe reason=http_status actual=%d expected=%s", proxyID[:8], proxy.Type(), status, expected.String())
 		return delayData
 	}
 

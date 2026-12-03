@@ -63,6 +63,7 @@ type TailscaleADBParams struct {
 }
 
 type TestDelayParams struct {
+	GroupName string `json:"group-name,omitempty"`
 	ProxyName string `json:"proxy-name"`
 	TestUrl   string `json:"test-url"`
 	Timeout   int64  `json:"timeout"`
@@ -136,10 +137,14 @@ type CoreMethod string
 type MessageType string
 
 type Delay struct {
-	Diagnostic string `json:"diagnostic,omitempty"`
-	Url        string `json:"url"`
-	Name       string `json:"name"`
-	Value      int32  `json:"value"`
+	Failure        string `json:"failure,omitempty"`
+	Status         int    `json:"httpStatus,omitempty"`
+	ExpectedStatus string `json:"expectedStatus,omitempty"`
+	ProbeURL       string `json:"probeUrl,omitempty"`
+	Diagnostic     string `json:"diagnostic,omitempty"`
+	Url            string `json:"url"`
+	Name           string `json:"name"`
+	Value          int32  `json:"value"`
 }
 
 type Message struct {

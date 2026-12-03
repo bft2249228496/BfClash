@@ -18,11 +18,13 @@ List<Group> computeSort({
     required DelayMap delayMap,
     required Map<String, String> selectedMap,
     required String testUrl,
+    required String groupName,
   }) {
     return List.from(proxies)..sort((a, b) {
       final aDelayState = computeProxyDelayState(
         proxyName: a.name,
         testUrl: testUrl,
+        groupName: groupName,
         groups: groups,
         selectedMap: selectedMap,
         delayMap: delayMap,
@@ -30,6 +32,7 @@ List<Group> computeSort({
       final bDelayState = computeProxyDelayState(
         proxyName: b.name,
         testUrl: testUrl,
+        groupName: groupName,
         groups: groups,
         selectedMap: selectedMap,
         delayMap: delayMap,
@@ -56,13 +59,20 @@ List<Group> computeSort({
         delayMap: delayMap,
         selectedMap: selectedMap,
         testUrl: group.testUrl.takeFirstValid([defaultTestUrl]),
+        groupName: group.name,
       ),
       ProxiesSortType.name => sortOfName(proxies),
-      ProxiesSortType.provider => sortProxiesByProvider(
-        proxies,
-        providerRank,
-        delayMap[group.testUrl.takeFirstValid([defaultTestUrl])] ?? const {},
-      ),
+      ProxiesSortType.provider => sortProxiesByProvider(proxies, providerRank, {
+        for (final proxy in proxies)
+          proxy.name: computeProxyDelayState(
+            proxyName: proxy.name,
+            testUrl: group.testUrl.takeFirstValid([defaultTestUrl]),
+            groupName: group.name,
+            groups: groups,
+            selectedMap: selectedMap,
+            delayMap: delayMap,
+          ).delay,
+      }),
     };
     return group.copyWith(all: newProxies);
   }).toList();
@@ -85,7 +95,11 @@ SelectedProxyState getRealSelectedProxyState(
     return newState;
   }
   return getRealSelectedProxyState(
-    newState.copyWith(proxyName: currentSelectedName, testUrl: group.testUrl),
+    newState.copyWith(
+      proxyName: currentSelectedName,
+      testUrl: group.testUrl ?? newState.testUrl,
+      testGroup: group.name,
+    ),
     groups: groups,
     selectedMap: selectedMap,
   );
@@ -103,13 +117,17 @@ SelectedProxyState computeRealSelectedProxyState(
   );
 }
 
-String delayTestKey(String testUrl, String proxyName) {
+String manualDelayScope(String url, String groupName) => '$groupName\u0000$url';
+
+String delayTestKey(String testUrl, String proxyName, [String? groupName]) {
+  if (groupName != null) testUrl = manualDelayScope(testUrl, groupName);
   return '$testUrl\u0000$proxyName';
 }
 
 DelayState computeProxyDelayState({
   required String proxyName,
   required String testUrl,
+  String? groupName,
   required List<Group> groups,
   required Map<String, String> selectedMap,
   required DelayMap delayMap,
@@ -119,8 +137,10 @@ DelayState computeProxyDelayState({
     groups: groups,
     selectedMap: selectedMap,
   );
-  final currentDelayMap =
-      delayMap[state.testUrl.takeFirstValid([testUrl])] ?? {};
-  final delay = currentDelayMap[state.proxyName];
+  final url = state.testUrl.takeFirstValid([testUrl]);
+  final manual = groupName == null
+      ? null
+      : delayMap[manualDelayScope(url, groupName)]?[state.proxyName];
+  final delay = manual ?? delayMap[url]?[state.proxyName];
   return DelayState(delay: delay ?? 0, group: state.group);
 }

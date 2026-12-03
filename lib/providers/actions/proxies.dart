@@ -5,11 +5,15 @@ class _DelayTestTarget {
     required this.proxyName,
     required this.testUrl,
     required this.key,
+    this.groupName,
+    this.policyGroup,
   });
 
   final String proxyName;
   final String testUrl;
   final String key;
+  final String? groupName;
+  final String? policyGroup;
 }
 
 class _DelayTestJob {
@@ -44,6 +48,7 @@ class ProxiesAction extends _$ProxiesAction {
       job.held.clear();
     }
     ref.read(pendingDelayTestsProvider.notifier).clear();
+    ref.invalidate(manualDelayResultsProvider);
   }
 
   void updateGroupsDebounce([Duration? duration]) {
@@ -77,7 +82,13 @@ class ProxiesAction extends _$ProxiesAction {
       ref.read(groupsProvider.notifier).value = await retry(
         task: () async {
           final style = ref.read(proxiesStyleSettingProvider);
-          final delayMap = ref.read(delayDataSourceProvider);
+          final delayMap = {
+            ...ref.read(delayDataSourceProvider),
+            for (final entry in ref.read(manualDelayResultsProvider).entries)
+              entry.key: entry.value.map(
+                (name, result) => MapEntry(name, result.value),
+              ),
+          };
           final testUrl = ref.read(
             appSettingProvider.select((state) => state.testUrl),
           );
@@ -229,18 +240,27 @@ class ProxiesAction extends _$ProxiesAction {
     }
   }
 
-  Future<void> proxyDelayTest(Proxy proxy, [String? testUrl]) {
-    return _runDelayTests([proxy], testUrl);
+  Future<void> proxyDelayTest(
+    Proxy proxy, [
+    String? testUrl,
+    String? groupName,
+  ]) {
+    return _runDelayTests([proxy], testUrl, groupName);
   }
 
-  Future<void> delayTest(List<Proxy> proxies, [String? testUrl]) async {
-    await _runDelayTests(proxies, testUrl);
+  Future<void> delayTest(
+    List<Proxy> proxies, [
+    String? testUrl,
+    String? groupName,
+  ]) async {
+    await _runDelayTests(proxies, testUrl, groupName);
     ref.read(sortNumProvider.notifier).add();
   }
 
   List<_DelayTestTarget> _resolveDelayTestTargets(
     List<Proxy> proxies,
     String? testUrl,
+    String? groupName,
   ) {
     final groups = ref.read(groupsProvider);
     final selectedMap = ref.read(
@@ -259,7 +279,7 @@ class ProxiesAction extends _$ProxiesAction {
         continue;
       }
       final currentTestUrl = state.testUrl.takeFirstValid([fallbackTestUrl]);
-      final key = delayTestKey(currentTestUrl, state.proxyName);
+      final key = delayTestKey(currentTestUrl, state.proxyName, groupName);
       if (!seen.add(key)) {
         continue;
       }
@@ -268,14 +288,20 @@ class ProxiesAction extends _$ProxiesAction {
           proxyName: state.proxyName,
           testUrl: currentTestUrl,
           key: key,
+          groupName: groupName,
+          policyGroup: state.testGroup ?? groupName,
         ),
       );
     }
     return targets;
   }
 
-  Future<void> _runDelayTests(List<Proxy> proxies, String? testUrl) async {
-    final targets = _resolveDelayTestTargets(proxies, testUrl);
+  Future<void> _runDelayTests(
+    List<Proxy> proxies,
+    String? testUrl,
+    String? groupName,
+  ) async {
+    final targets = _resolveDelayTestTargets(proxies, testUrl, groupName);
     if (targets.isEmpty) {
       return;
     }
@@ -302,8 +328,27 @@ class ProxiesAction extends _$ProxiesAction {
       return;
     }
     try {
-      final delay = await _core.getDelay(target.testUrl, target.proxyName);
-      if (delay != null && !job.cancelled) {
+      final delay = await _core.getDelay(
+        target.testUrl,
+        target.proxyName,
+        groupName: target.policyGroup,
+      );
+      if (job.cancelled) return;
+      final group = target.groupName;
+      if (group != null) {
+        ref
+            .read(manualDelayResultsProvider.notifier)
+            .put(
+              group,
+              delay ??
+                  Delay(
+                    name: target.proxyName,
+                    url: target.testUrl,
+                    value: -1,
+                    failure: 'core_unavailable',
+                  ),
+            );
+      } else if (delay != null) {
         setDelay(delay);
       }
     } catch (error) {

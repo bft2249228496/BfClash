@@ -27,7 +27,11 @@ mixin CoreInterface {
 
   Future<Map<String, dynamic>> getConfig(String path);
 
-  Future<Delay?> asyncTestDelay(String url, String proxyName);
+  Future<Delay?> asyncTestDelay(
+    String url,
+    String proxyName, {
+    String? groupName,
+  });
 
   Future<String> updateConfig(UpdateParams updateParams);
 
@@ -81,7 +85,8 @@ mixin CoreInterface {
 
 final _delayDiagnostic = RegExp(
   r'^\[DelayTest\] node=[0-9a-f]{16}(?: protocol=[A-Za-z0-9_-]+)? '
-  r'stage=(lookup|queue|probe) reason=[a-z]+(?: errorType=[*A-Za-z0-9_.]+)?$',
+  r'stage=(lookup|queue|probe) reason=[a-z_]+'
+  r'(?: errorType=[*A-Za-z0-9_.]+| actual=[0-9]{3} expected=[0-9/*,-]+)?$',
 );
 
 abstract class CoreHandlerInterface with CoreInterface {
@@ -445,9 +450,14 @@ abstract class CoreHandlerInterface with CoreInterface {
   }
 
   @override
-  Future<Delay?> asyncTestDelay(String url, String proxyName) async {
+  Future<Delay?> asyncTestDelay(
+    String url,
+    String proxyName, {
+    String? groupName,
+  }) async {
     final delayParams = {
       'proxy-name': proxyName,
+      if (groupName != null) 'group-name': groupName,
       'timeout': delayTestTimeoutDuration.inMilliseconds,
       'test-url': url,
     };
@@ -460,7 +470,6 @@ abstract class CoreHandlerInterface with CoreInterface {
     if (diagnostic is String && _delayDiagnostic.hasMatch(diagnostic)) {
       recordWindowsLifecycle(diagnostic);
       commonPrint.log(diagnostic, logLevel: LogLevel.warning);
-      if (diagnostic.contains(' stage=queue ')) return null;
     } else if (data == null) {
       recordWindowsLifecycle('delayTest.rpc.noResponse');
     }

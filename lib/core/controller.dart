@@ -226,8 +226,14 @@ class CoreController {
     return _interface.stopListener();
   }
 
-  Future<Delay?> getDelay(String url, String proxyName) async {
-    return _interface.asyncTestDelay(url, proxyName);
+  Future<Delay?> getDelay(
+    String url,
+    String proxyName, {
+    String? groupName,
+  }) async {
+    return groupName == null
+        ? _interface.asyncTestDelay(url, proxyName)
+        : _interface.asyncTestDelay(url, proxyName, groupName: groupName);
   }
 
   Future<Map<String, dynamic>> getConfig(int id) async {

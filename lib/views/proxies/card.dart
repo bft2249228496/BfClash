@@ -26,17 +26,31 @@ class ProxyCard extends ConsumerWidget {
   Measure get measure => globalState.measure;
 
   void _handleTestCurrentDelay(WidgetRef ref) {
-    ref.read(proxiesActionProvider.notifier).proxyDelayTest(proxy, testUrl);
+    ref
+        .read(proxiesActionProvider.notifier)
+        .proxyDelayTest(proxy, testUrl, groupName);
   }
 
   Widget _buildDelayText() {
     return Consumer(
       builder: (context, ref, _) {
-        final delay = ref.watch(
+        final manual = ref.watch(
+          manualDelayResultProvider(
+            groupName: groupName,
+            proxyName: proxy.name,
+            testUrl: testUrl,
+          ),
+        );
+        final automatic = ref.watch(
           delayProvider(proxyName: proxy.name, testUrl: testUrl),
         );
+        final delay = manual?.value ?? automatic;
         final pending = ref.watch(
-          delayTestPendingProvider(proxyName: proxy.name, testUrl: testUrl),
+          delayTestPendingProvider(
+            groupName: groupName,
+            proxyName: proxy.name,
+            testUrl: testUrl,
+          ),
         );
         final l10n = context.appLocalizations;
         final isTelemetry = BfClashAccent.of(context).isTelemetry;
@@ -73,10 +87,36 @@ class ProxyCard extends ConsumerWidget {
             onTap: onTap,
           );
         }
+        final failure = switch (manual?.failure) {
+          'http_status' => 'HTTP ${manual?.httpStatus ?? '—'}',
+          'timeout' => l10n.timeout,
+          'queue_timeout' => l10n.delayQueueTimeout,
+          'dns' => l10n.delayDnsFailure,
+          'certificate' => l10n.delayCertificateFailure,
+          'handshake' => l10n.delayHandshakeFailure,
+          'missing' => l10n.delayNodeMissing,
+          'core_unavailable' => l10n.delayCoreUnavailable,
+          'canceled' => l10n.cancel,
+          _ => l10n.retry,
+        };
+        final expected = manual?.expectedStatus;
+        final details = expected != null && manual?.failure == 'http_status'
+            ? l10n.delayHttpExpected(failure, expected)
+            : failure;
         final color = getDelayColor(delay, Theme.of(context).brightness);
+        final manualDetails = delay > 0
+            ? '${l10n.delayTest} · $delay ms'
+            : details;
+        final automaticDetails = automatic == null
+            ? null
+            : '${l10n.auto} · ${automatic > 0 ? '$automatic ms' : l10n.retry}';
         return _DelayBadge(
-          tooltip: delay > 0 ? l10n.delayTest : l10n.retry,
-          label: delay > 0 ? '$delay ms' : l10n.retry,
+          tooltip: manual != null && automaticDetails != null
+              ? '$manualDetails\n$automaticDetails'
+              : delay > 0
+              ? l10n.delayTest
+              : details,
+          label: delay > 0 ? '$delay ms' : failure,
           color: color,
           isTelemetry: isTelemetry,
           icon: isTelemetry && delay > 0

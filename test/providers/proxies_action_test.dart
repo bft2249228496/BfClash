@@ -309,6 +309,39 @@ void main() {
   });
 
   group('proxyDelayTest', () {
+    test(
+      'keeps grouped manual failures separate from automatic health',
+      () async {
+        when(
+          () => core.asyncTestDelay(_testUrl, 'HK-01', groupName: 'Auto'),
+        ).thenAnswer(
+          (_) async => const Delay(
+            name: 'HK-01',
+            url: _testUrl,
+            value: -1,
+            failure: 'http_status',
+            httpStatus: 503,
+            expectedStatus: '204',
+          ),
+        );
+        final container = _delayContainer(buildContainer);
+        container
+            .read(delayDataSourceProvider.notifier)
+            .setDelay(const Delay(name: 'HK-01', url: _testUrl, value: 42));
+
+        await actionOf(container).proxyDelayTest(_proxy, _testUrl, 'Auto');
+
+        expect(container.read(delayDataSourceProvider)[_testUrl]?['HK-01'], 42);
+        final manual = container.read(manualDelayResultsProvider);
+        expect(
+          manual[manualDelayScope(_testUrl, 'Auto')]?['HK-01']?.httpStatus,
+          503,
+        );
+        expect(manual[manualDelayScope(_testUrl, 'Other')], isNull);
+        expect(container.read(pendingDelayTestsProvider), isEmpty);
+      },
+    );
+
     test('marks the node pending while it runs, then records it', () async {
       late ProviderContainer container;
       final observed = <bool>[];

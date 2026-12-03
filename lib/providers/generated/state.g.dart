@@ -1942,6 +1942,101 @@ final class DelayFamily extends $Family
   String toString() => r'delayProvider';
 }
 
+@ProviderFor(manualDelayResult)
+final manualDelayResultProvider = ManualDelayResultFamily._();
+
+final class ManualDelayResultProvider
+    extends $FunctionalProvider<Delay?, Delay?, Delay?>
+    with $Provider<Delay?> {
+  ManualDelayResultProvider._({
+    required ManualDelayResultFamily super.from,
+    required ({String groupName, String proxyName, String? testUrl})
+    super.argument,
+  }) : super(
+         retry: null,
+         name: r'manualDelayResultProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$manualDelayResultHash();
+
+  @override
+  String toString() {
+    return r'manualDelayResultProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Delay?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Delay? create(Ref ref) {
+    final argument =
+        this.argument
+            as ({String groupName, String proxyName, String? testUrl});
+    return manualDelayResult(
+      ref,
+      groupName: argument.groupName,
+      proxyName: argument.proxyName,
+      testUrl: argument.testUrl,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Delay? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Delay?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ManualDelayResultProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$manualDelayResultHash() => r'14e02709b262d06a8920608e07c0202894e5041c';
+
+final class ManualDelayResultFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Delay?,
+          ({String groupName, String proxyName, String? testUrl})
+        > {
+  ManualDelayResultFamily._()
+    : super(
+        retry: null,
+        name: r'manualDelayResultProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ManualDelayResultProvider call({
+    required String groupName,
+    required String proxyName,
+    String? testUrl,
+  }) => ManualDelayResultProvider._(
+    argument: (groupName: groupName, proxyName: proxyName, testUrl: testUrl),
+    from: this,
+  );
+
+  @override
+  String toString() => r'manualDelayResultProvider';
+}
+
 @ProviderFor(delayTestPending)
 final delayTestPendingProvider = DelayTestPendingFamily._();
 
@@ -1950,7 +2045,8 @@ final class DelayTestPendingProvider
     with $Provider<bool> {
   DelayTestPendingProvider._({
     required DelayTestPendingFamily super.from,
-    required ({String proxyName, String? testUrl}) super.argument,
+    required ({String proxyName, String? testUrl, String? groupName})
+    super.argument,
   }) : super(
          retry: null,
          name: r'delayTestPendingProvider',
@@ -1976,11 +2072,14 @@ final class DelayTestPendingProvider
 
   @override
   bool create(Ref ref) {
-    final argument = this.argument as ({String proxyName, String? testUrl});
+    final argument =
+        this.argument
+            as ({String proxyName, String? testUrl, String? groupName});
     return delayTestPending(
       ref,
       proxyName: argument.proxyName,
       testUrl: argument.testUrl,
+      groupName: argument.groupName,
     );
   }
 
@@ -2003,11 +2102,14 @@ final class DelayTestPendingProvider
   }
 }
 
-String _$delayTestPendingHash() => r'd48f9c6e03525b435bdd07167d0c256b297482d0';
+String _$delayTestPendingHash() => r'6aa26b6e1ce1bc5168a84a68e395fffeef96741b';
 
 final class DelayTestPendingFamily extends $Family
     with
-        $FunctionalFamilyOverride<bool, ({String proxyName, String? testUrl})> {
+        $FunctionalFamilyOverride<
+          bool,
+          ({String proxyName, String? testUrl, String? groupName})
+        > {
   DelayTestPendingFamily._()
     : super(
         retry: null,
@@ -2017,11 +2119,14 @@ final class DelayTestPendingFamily extends $Family
         isAutoDispose: true,
       );
 
-  DelayTestPendingProvider call({required String proxyName, String? testUrl}) =>
-      DelayTestPendingProvider._(
-        argument: (proxyName: proxyName, testUrl: testUrl),
-        from: this,
-      );
+  DelayTestPendingProvider call({
+    required String proxyName,
+    String? testUrl,
+    String? groupName,
+  }) => DelayTestPendingProvider._(
+    argument: (proxyName: proxyName, testUrl: testUrl, groupName: groupName),
+    from: this,
+  );
 
   @override
   String toString() => r'delayTestPendingProvider';
