@@ -1,0 +1,79 @@
+name: macOS ARM64 Candidate
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_version:
+        description: macOS Beta version and base build number
+        required: true
+        type: string
+      sparkle_public_key:
+        description: Base64 public key for the macOS Beta update feed
+        required: true
+        type: string
+  push:
+    branches: ["integration/macos/**"]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    env:
+      APP_BETA: 'true'
+      VERSION: ${{ inputs.candidate_version || vars.BFCLASH_MACOS_CANDIDATE_VERSION }}
+      SPARKLE_PUBLIC_KEY: ${{ inputs.sparkle_public_key || vars.BFCLASH_MACOS_BETA_UPDATE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.4', cache-dependency-path: core/go.sum}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: subosito/flutter-action@v2
+        with: {channel: master, flutter-version: '3.47.1', cache: true}
+      - name: Configure the isolated Beta installation
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+\+[0-9]+$ ]]
+          [[ "$SPARKLE_PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]
+          printf '%s\n' \
+            'PRODUCT_NAME = BfClash Beta' \
+            'PRODUCT_BUNDLE_IDENTIFIER = com.bfclash.client.beta' \
+            'BFCLASH_MAC_UPDATE_CHANNEL = beta' \
+            "BFCLASH_MAC_SPARKLE_PUBLIC_KEY = $SPARKLE_PUBLIC_KEY" \
+            > macos/Runner/Configs/Distribution.generated.xcconfig
+      - run: flutter pub get
+      - name: Build and verify the macOS application
+        run: |
+          set -euo pipefail
+          flutter build macos --release --dart-define=APP_BETA=true \
+            --build-name "${VERSION%%+*}" --build-number "${VERSION#*+}"
+          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.bfclash.client.beta
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "${VERSION#*+}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$SPARKLE_PUBLIC_KEY"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" = 'https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/beta.xml'
+          test -d "$app/Contents/Frameworks/Sparkle.framework"
+          test "$(lipo -archs "$app/Contents/MacOS/BfClash Beta")" = arm64
+          test "$(lipo -archs "$app/Contents/MacOS/BfClashCore")" = arm64
+          codesign --verify --deep --strict "$app"
+      - name: Package the DMG and updater archive
+        run: |
+          set -euo pipefail
+          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          base="BfClash-${VERSION%%+*}-macos-arm64"
+          staging="$(mktemp -d)"
+          trap 'rm -rf "$staging"' EXIT
+          mkdir -p release
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release/$base.zip"
+          ditto "$app" "$staging/BfClash Beta.app"
+          ln -s /Applications "$staging/Applications"
+          hdiutil create -srcfolder "$staging" -volname 'BfClash Beta' -format UDZO "release/$base.dmg"
+          hdiutil verify "release/$base.dmg"
+          (cd release && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release/*
+          if-no-files-found: error

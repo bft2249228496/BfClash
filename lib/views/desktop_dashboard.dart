@@ -233,11 +233,7 @@ class _DesktopHeader extends ConsumerWidget {
         final updateButton = FilledButton.icon(
           onPressed: () async {
             await globalState.safeRun(() async {
-              final data = await request.checkForUpdate();
-              if (!context.mounted) return;
-              await ref
-                  .read(commonActionProvider.notifier)
-                  .checkUpdateResultHandle(data: data, isUser: true);
+              await ref.read(commonActionProvider.notifier).checkAppUpdate();
             }, title: labels.checkUpdate);
           },
           style: FilledButton.styleFrom(
@@ -952,11 +948,9 @@ class _DesktopQuickAccessPanel extends ConsumerWidget {
                   label: Text(appLocalizations.checkUpdate),
                   onPressed: () async {
                     await globalState.safeRun(() async {
-                      final data = await request.checkForUpdate();
-                      if (!context.mounted) return;
                       await ref
                           .read(commonActionProvider.notifier)
-                          .checkUpdateResultHandle(data: data, isUser: true);
+                          .checkAppUpdate();
                     }, title: appLocalizations.checkUpdate);
                   },
                 ),

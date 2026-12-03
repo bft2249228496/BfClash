@@ -35,6 +35,16 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/$(BFCLASH_MAC_UPDATE_CHANNEL).xml</string>
+	<key>SUPublicEDKey</key>
+	<string>$(BFCLASH_MAC_SPARKLE_PUBLIC_KEY)</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>

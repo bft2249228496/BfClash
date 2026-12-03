@@ -29,8 +29,7 @@ class AboutView extends ConsumerWidget {
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
     final commonAction = ref.read(commonActionProvider.notifier);
     await globalState.safeRun(() async {
-      final data = await request.checkForUpdate();
-      await commonAction.checkUpdateResultHandle(data: data, isUser: true);
+      await commonAction.checkAppUpdate();
     }, title: context.appLocalizations.checkUpdate);
   }
 

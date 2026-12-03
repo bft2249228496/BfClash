@@ -43,11 +43,9 @@ class DesktopToolsView extends ConsumerWidget {
                   icon: Icons.system_update_alt_rounded,
                   prominent: true,
                   onTap: () => globalState.safeRun(() async {
-                    final data = await request.checkForUpdate();
-                    if (!context.mounted) return;
                     await ref
                         .read(commonActionProvider.notifier)
-                        .checkUpdateResultHandle(data: data, isUser: true);
+                        .checkAppUpdate();
                   }, title: labels.checkUpdate),
                 ),
                 _ToolCard(

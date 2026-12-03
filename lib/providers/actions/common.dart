@@ -77,12 +77,24 @@ class CommonAction extends _$CommonAction {
   Future<bool> autoCheckUpdate() async {
     if (!ref.read(appSettingProvider).autoCheckUpdate) return false;
     try {
-      final res = await request.checkForUpdate();
-      await checkUpdateResultHandle(data: res);
-      return res != null;
+      return await checkAppUpdate(isUser: false);
     } catch (_) {
       return false;
     }
+  }
+
+  Future<bool> checkAppUpdate({bool isUser = true}) async {
+    if (system.isMacOS) {
+      final handled = await const MethodChannel(
+        'bfclash/macos_update',
+      ).invokeMethod<bool>(isUser ? 'checkForUpdates' : 'checkInBackground');
+      if (handled == true) return false;
+    }
+    final release = await request.checkForUpdate();
+    if (globalState.navigatorKey.currentContext?.mounted ?? false) {
+      await checkUpdateResultHandle(data: release, isUser: isUser);
+    }
+    return release != null;
   }
 
   TextSpan _releaseSpan(
