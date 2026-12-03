@@ -12,3 +12,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.bfclash.client
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2023 com.follow. All rights reserved.
+
+BFCLASH_MAC_UPDATE_CHANNEL = stable
+BFCLASH_MAC_SPARKLE_PUBLIC_KEY =
+#include? "Distribution.generated.xcconfig"

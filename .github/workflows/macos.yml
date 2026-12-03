@@ -1,0 +1,202 @@
+name: macOS ARM64 Candidate
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_version:
+        description: macOS Beta version and base build number
+        required: true
+        type: string
+      sparkle_public_key:
+        description: Base64 public key for the macOS Beta update feed
+        required: true
+        type: string
+      verification_run:
+        description: Existing macOS candidate run ID to test without rebuilding
+        required: false
+        type: string
+  push:
+    branches: ["integration/macos/**"]
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: inputs.verification_run == ''
+    runs-on: macos-26
+    env:
+      APP_BETA: 'true'
+      VERSION: ${{ inputs.candidate_version || vars.BFCLASH_MACOS_CANDIDATE_VERSION }}
+      SPARKLE_PUBLIC_KEY: ${{ inputs.sparkle_public_key || vars.BFCLASH_MACOS_BETA_UPDATE_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.4', cache-dependency-path: core/go.sum}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: subosito/flutter-action@v2
+        with: {channel: master, flutter-version: '3.47.1', cache: true}
+      - name: Configure the isolated Beta installation
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+\+[0-9]+$ ]]
+          [[ "$SPARKLE_PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]
+          printf '%s\n' \
+            'PRODUCT_NAME = BfClash Beta' \
+            'PRODUCT_BUNDLE_IDENTIFIER = com.bfclash.client.beta' \
+            'BFCLASH_MAC_UPDATE_CHANNEL = beta' \
+            "BFCLASH_MAC_SPARKLE_PUBLIC_KEY = $SPARKLE_PUBLIC_KEY" \
+            > macos/Runner/Configs/Distribution.generated.xcconfig
+      - run: flutter pub get
+      - name: Build and verify the macOS application
+        run: |
+          set -euo pipefail
+          base_version="${VERSION%%-beta.*}"
+          flutter build macos --release --dart-define=APP_BETA=true \
+            --build-name "$base_version" --build-number "${VERSION#*+}"
+          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          plist="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.bfclash.client.beta
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "${VERSION#*+}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$base_version"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$SPARKLE_PUBLIC_KEY"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" = 'https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/beta.xml'
+          test -d "$app/Contents/Frameworks/Sparkle.framework"
+          test "$(lipo -archs "$app/Contents/MacOS/BfClash Beta")" = arm64
+          test "$(lipo -archs "$app/Contents/MacOS/BfClashCore")" = arm64
+          codesign --verify --deep --strict "$app"
+      - name: Package the DMG and updater archive
+        run: |
+          set -euo pipefail
+          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          base="BfClash-${VERSION%%+*}-macos-arm64"
+          staging="$(mktemp -d)"
+          trap 'rm -rf "$staging"' EXIT
+          mkdir -p release
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release/$base.zip"
+          ditto "$app" "$staging/BfClash Beta.app"
+          ln -s /Applications "$staging/Applications"
+          hdiutil create -srcfolder "$staging" -volname 'BfClash Beta' -format UDZO "release/$base.dmg"
+          hdiutil verify "release/$base.dmg"
+          (cd release && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release/*
+          if-no-files-found: error
+
+  verify_launch:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || inputs.verification_run != '') }}
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release
+          run-id: ${{ inputs.verification_run || github.run_id }}
+          github-token: ${{ inputs.verification_run && github.token || '' }}
+      - name: Launch the packaged application and verify its native core
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release && shasum -a 256 -c SHA256SUMS.txt)
+          install_dir="$(mktemp -d)"
+          app="$install_dir/BfClash Beta.app"
+          app_data="$HOME/Library/Application Support/com.bfclash.client.beta"
+          app_pid=""
+          service=""
+          cleanup() {
+            if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi
+            if [[ -n "$service" ]]; then
+              sudo networksetup -setwebproxystate "$service" off
+            fi
+          }
+          trap cleanup EXIT
+          if [[ "${{ needs.build.result }}" == success ]]; then
+            service="$(networksetup -listallnetworkservices | sed -n '2p')"
+            test -n "$service"
+            sudo networksetup -setwebproxy "$service" 127.0.0.1 18080
+          fi
+          ditto -x -k --sequesterRsrc release/*-macos-arm64.zip "$install_dir"
+          codesign --verify --deep --strict "$app"
+          defaults write com.bfclash.client.beta flutter.config -string \
+            '{"appSettingProps":{"disclaimerAccepted":true,"autoCheckUpdate":false},"themeProps":{}}'
+          "$app/Contents/MacOS/BfClash Beta" > "$RUNNER_TEMP/bfclash-launch.log" 2>&1 &
+          app_pid=$!
+          for attempt in {1..45}; do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              break
+            fi
+            if pgrep -P "$app_pid" -x BfClashCore >/dev/null &&
+               lsof -a -p "$app_pid" -U -Fn | grep 'BfClashSocket_' > /dev/null &&
+               test -s "$app_data/database.sqlite"; then
+              echo 'The packaged app launched, opened its Beta database and started its native core.'
+              if [[ -n "$service" ]]; then
+                config="$(networksetup -getwebproxy "$service")"
+                grep -qx 'Enabled: Yes' <<< "$config"
+                grep -qx 'Port: 18080' <<< "$config"
+                BfClashAppPID="$app_pid" swift -e '
+                  import AppKit
+                  import Darwin
+
+                  guard let rawPID = ProcessInfo.processInfo.environment["BfClashAppPID"],
+                        let pid = pid_t(rawPID),
+                        let app = NSRunningApplication(processIdentifier: pid),
+                        app.terminate() else { exit(1) }
+                '
+                for attempt in {1..20}; do
+                  if ! kill -0 "$app_pid" 2>/dev/null; then break; fi
+                  sleep 1
+                done
+                if kill -0 "$app_pid" 2>/dev/null; then
+                  tail -n 80 "$RUNNER_TEMP/bfclash-launch.log"
+                  exit 1
+                fi
+                config="$(networksetup -getwebproxy "$service")"
+                grep -qx 'Enabled: Yes' <<< "$config"
+                grep -qx 'Port: 18080' <<< "$config"
+                echo 'The pre-existing macOS web proxy survived BfClash startup and shutdown.'
+              fi
+              exit 0
+            fi
+            sleep 2
+          done
+          tail -n 80 "$RUNNER_TEMP/bfclash-launch.log"
+          exit 1
+
+  verify_update:
+    if: inputs.verification_run != ''
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release
+          run-id: ${{ inputs.verification_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          repository: sparkle-project/Sparkle
+          ref: ab7d71291238df6e0492143b120c9b696a35f603
+          path: sparkle-source
+          persist-credentials: false
+      - name: Build the matching Sparkle verification client
+        run: |
+          xcodebuild -project sparkle-source/Sparkle.xcodeproj -scheme sparkle-cli \
+            -configuration Release -derivedDataPath "$RUNNER_TEMP/sparkle-build" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO \
+            -quiet build
+      - name: Verify archive rejection and successful update in isolation
+        env:
+          VERSION: ${{ inputs.candidate_version }}
+        run: |
+          test -n "$VERSION"
+          (cd release && shasum -a 256 -c SHA256SUMS.txt)
+          bash tool/verify_macos_update.sh \
+            "$RUNNER_TEMP/sparkle-build/Build/Products/Release/sparkle.app/Contents/MacOS/sparkle" \
+            "$VERSION" "release/BfClash-${VERSION%%+*}-macos-arm64.zip"
