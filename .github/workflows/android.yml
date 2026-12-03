@@ -433,6 +433,13 @@ jobs:
           if [[ "$CANDIDATE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]; then
             required_branch=main
           fi
+          if [[ "$required_branch" == "" && "$ANDROID_RUN" == "$WINDOWS_RUN" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ANDROID_RUN" |
+              jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .event == "workflow_dispatch" and .status == "completed" and (.path | endswith("/android.yml"))'
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ANDROID_RUN/jobs?filter=latest&per_page=100" |
+              jq -e '.jobs as $jobs | ["build", "Probe Windows AMD64 Build"] | all(. as $name | any($jobs[]; .name == $name and .conclusion == "success"))'
+            exit 0
+          fi
           for entry in "$ANDROID_RUN:android.yml" "$WINDOWS_RUN:windows-probe.yml"; do
             id=${entry%%:*}; workflow=${entry#*:}
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg sha "$SOURCE_SHA" --arg branch "$required_branch" --arg wf "$workflow" '($branch == "" or .head_branch == $branch) and .head_sha == $sha and .event == "workflow_dispatch" and .status == "completed" and .conclusion == "success" and (.path | endswith("/" + $wf))'
