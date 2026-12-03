@@ -79,3 +79,43 @@ jobs:
           name: bfclash-macos-arm64
           path: release/*
           if-no-files-found: error
+
+  verify_launch:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release
+      - name: Launch the packaged application and verify its native core
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release && shasum -a 256 -c SHA256SUMS.txt)
+          install_dir="$(mktemp -d)"
+          app="$install_dir/BfClash Beta.app"
+          app_data="$HOME/Library/Application Support/com.bfclash.client.beta"
+          app_pid=""
+          trap 'if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi' EXIT
+          ditto -x -k --sequesterRsrc release/*-macos-arm64.zip "$install_dir"
+          codesign --verify --deep --strict "$app"
+          defaults write com.bfclash.client.beta flutter.config -string \
+            '{"appSettingProps":{"disclaimerAccepted":true,"autoCheckUpdate":false},"themeProps":{}}'
+          "$app/Contents/MacOS/BfClash Beta" > "$RUNNER_TEMP/bfclash-launch.log" 2>&1 &
+          app_pid=$!
+          for attempt in {1..45}; do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              break
+            fi
+            if pgrep -P "$app_pid" -x BfClashCore >/dev/null &&
+               lsof -a -p "$app_pid" -U -Fn | grep 'BfClashSocket_' > /dev/null &&
+               test -s "$app_data/database.sqlite"; then
+              echo 'The packaged app launched, opened its Beta database and started its native core.'
+              exit 0
+            fi
+            sleep 2
+          done
+          tail -n 80 "$RUNNER_TEMP/bfclash-launch.log"
+          exit 1
