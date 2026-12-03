@@ -457,7 +457,7 @@ abstract class CoreHandlerInterface with CoreInterface {
   }) async {
     final delayParams = {
       'proxy-name': proxyName,
-      if (groupName != null) 'group-name': groupName,
+      'group-name': ?groupName,
       'timeout': delayTestTimeoutDuration.inMilliseconds,
       'test-url': url,
     };
