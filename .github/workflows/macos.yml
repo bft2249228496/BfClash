@@ -1,14 +1,18 @@
-name: macOS ARM64 Candidate
+name: macOS ARM64
 on:
   workflow_dispatch:
     inputs:
       candidate_version:
-        description: macOS Beta version and base build number
+        description: macOS version and build number (X.Y.Z+N or X.Y.Z-beta.K+N)
         required: true
         type: string
       sparkle_public_key:
-        description: Base64 public key for the macOS Beta update feed
+        description: Base64 public key for the matching macOS update channel
         required: true
+        type: string
+      stable_source:
+        description: Full commit SHA of the published Stable tag. Set to publish its macOS packages from main.
+        required: false
         type: string
       verification_run:
         description: Existing macOS candidate run ID to test without rebuilding
@@ -25,59 +29,81 @@ jobs:
     if: inputs.verification_run == ''
     runs-on: macos-26
     env:
-      APP_BETA: 'true'
+      STABLE_SOURCE: ${{ inputs.stable_source }}
       VERSION: ${{ inputs.candidate_version || vars.BFCLASH_MACOS_CANDIDATE_VERSION }}
       SPARKLE_PUBLIC_KEY: ${{ inputs.sparkle_public_key || vars.BFCLASH_MACOS_BETA_UPDATE_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@v4
-        with: {submodules: recursive}
+        with:
+          ref: ${{ inputs.stable_source || github.sha }}
+          submodules: recursive
       - uses: actions/setup-go@v5
         with: {go-version: '1.26.4', cache-dependency-path: core/go.sum}
       - uses: dtolnay/rust-toolchain@stable
       - uses: subosito/flutter-action@v2
         with: {channel: master, flutter-version: '3.47.1', cache: true}
-      - name: Configure the isolated Beta installation
+      - name: Configure the macOS installation channel
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+\+[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?\+[1-9][0-9]*$ ]]
+          app_name='BfClash Beta'
+          bundle_id=com.bfclash.client.beta
+          channel=beta
+          app_beta=true
+          if [[ "$VERSION" != *-beta.* ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            [[ "$STABLE_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git rev-parse HEAD)" = "$STABLE_SOURCE"
+            git fetch --no-tags origin "refs/tags/v${VERSION%%+*}"
+            test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$STABLE_SOURCE"
+            test "$(sed -n 's/^version: //p' pubspec.yaml)" = "$VERSION"
+            app_name=BfClash
+            bundle_id=com.bfclash.client
+            channel=stable
+            app_beta=false
+          else
+            test -z "$STABLE_SOURCE"
+          fi
           [[ "$SPARKLE_PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]
           printf '%s\n' \
-            'PRODUCT_NAME = BfClash Beta' \
-            'PRODUCT_BUNDLE_IDENTIFIER = com.bfclash.client.beta' \
-            'BFCLASH_MAC_UPDATE_CHANNEL = beta' \
+            "PRODUCT_NAME = $app_name" \
+            "PRODUCT_BUNDLE_IDENTIFIER = $bundle_id" \
+            "BFCLASH_MAC_UPDATE_CHANNEL = $channel" \
             "BFCLASH_MAC_SPARKLE_PUBLIC_KEY = $SPARKLE_PUBLIC_KEY" \
             > macos/Runner/Configs/Distribution.generated.xcconfig
+          printf '%s\n' "APP_NAME=$app_name" "BUNDLE_ID=$bundle_id" "CHANNEL=$channel" "APP_BETA=$app_beta" >> "$GITHUB_ENV"
       - run: flutter pub get
       - name: Build and verify the macOS application
         run: |
           set -euo pipefail
-          base_version="${VERSION%%-beta.*}"
-          flutter build macos --release --dart-define=APP_BETA=true \
+          base_version="${VERSION%%+*}"
+          base_version="${base_version%%-beta.*}"
+          flutter build macos --release --dart-define=APP_BETA="$APP_BETA" \
             --build-name "$base_version" --build-number "${VERSION#*+}"
-          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          app="build/macos/Build/Products/Release/$APP_NAME.app"
           plist="$app/Contents/Info.plist"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.bfclash.client.beta
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = "$BUNDLE_ID"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "${VERSION#*+}"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$base_version"
           test "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$plist")" = "$SPARKLE_PUBLIC_KEY"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" = 'https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/beta.xml'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" = "https://raw.githubusercontent.com/bft2249228496/BfClash/macos-update-feed/$CHANNEL.xml"
           test -d "$app/Contents/Frameworks/Sparkle.framework"
-          test "$(lipo -archs "$app/Contents/MacOS/BfClash Beta")" = arm64
+          test "$(lipo -archs "$app/Contents/MacOS/$APP_NAME")" = arm64
           test "$(lipo -archs "$app/Contents/MacOS/BfClashCore")" = arm64
           codesign --verify --deep --strict "$app"
       - name: Package the DMG and updater archive
         run: |
           set -euo pipefail
-          app='build/macos/Build/Products/Release/BfClash Beta.app'
+          app="build/macos/Build/Products/Release/$APP_NAME.app"
           base="BfClash-${VERSION%%+*}-macos-arm64"
           staging="$(mktemp -d)"
           trap 'rm -rf "$staging"' EXIT
           mkdir -p release
           ditto -c -k --sequesterRsrc --keepParent "$app" "release/$base.zip"
-          ditto "$app" "$staging/BfClash Beta.app"
+          ditto "$app" "$staging/$APP_NAME.app"
           ln -s /Applications "$staging/Applications"
-          hdiutil create -srcfolder "$staging" -volname 'BfClash Beta' -format UDZO "release/$base.dmg"
+          hdiutil create -srcfolder "$staging" -volname "$APP_NAME" -format UDZO "release/$base.dmg"
           hdiutil verify "release/$base.dmg"
           (cd release && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
@@ -91,6 +117,8 @@ jobs:
     if: ${{ !cancelled() && (needs.build.result == 'success' || inputs.verification_run != '') }}
     runs-on: macos-26
     timeout-minutes: 5
+    env:
+      STABLE_SOURCE: ${{ inputs.stable_source }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -104,12 +132,20 @@ jobs:
           set -euo pipefail
           (cd release && shasum -a 256 -c SHA256SUMS.txt)
           install_dir="$(mktemp -d)"
-          app="$install_dir/BfClash Beta.app"
-          app_data="$HOME/Library/Application Support/com.bfclash.client.beta"
+          app_name='BfClash Beta'
+          bundle_id=com.bfclash.client.beta
+          if [[ -n "$STABLE_SOURCE" ]]; then
+            app_name=BfClash
+            bundle_id=com.bfclash.client
+          fi
+          app="$install_dir/$app_name.app"
+          app_data="$HOME/Library/Application Support/$bundle_id"
           app_pid=""
           service=""
+          volume=""
           cleanup() {
             if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi
+            if [[ -n "$volume" ]]; then hdiutil detach "$volume" || true; fi
             if [[ -n "$service" ]]; then
               sudo networksetup -setwebproxystate "$service" off
             fi
@@ -122,9 +158,21 @@ jobs:
           fi
           ditto -x -k --sequesterRsrc release/*-macos-arm64.zip "$install_dir"
           codesign --verify --deep --strict "$app"
-          defaults write com.bfclash.client.beta flutter.config -string \
+          if [[ -n "$STABLE_SOURCE" ]]; then
+            volume="$(mktemp -d)"
+            hdiutil attach -readonly -nobrowse -mountpoint "$volume" release/*-macos-arm64.dmg
+            image_app="$volume/$app_name.app"
+            test "$(readlink "$volume/Applications")" = /Applications
+            codesign --verify --deep --strict "$image_app"
+            diff -qr "$app" "$image_app"
+            rm -rf "$app"
+            ditto "$image_app" "$app"
+            hdiutil detach "$volume"
+            volume=""
+          fi
+          defaults write "$bundle_id" flutter.config -string \
             '{"appSettingProps":{"disclaimerAccepted":true,"autoCheckUpdate":false},"themeProps":{}}'
-          "$app/Contents/MacOS/BfClash Beta" > "$RUNNER_TEMP/bfclash-launch.log" 2>&1 &
+          "$app/Contents/MacOS/$app_name" > "$RUNNER_TEMP/bfclash-launch.log" 2>&1 &
           app_pid=$!
           for attempt in {1..45}; do
             if ! kill -0 "$app_pid" 2>/dev/null; then
@@ -133,7 +181,7 @@ jobs:
             if pgrep -P "$app_pid" -x BfClashCore >/dev/null &&
                lsof -a -p "$app_pid" -U -Fn | grep 'BfClashSocket_' > /dev/null &&
                test -s "$app_data/database.sqlite"; then
-              echo 'The packaged app launched, opened its Beta database and started its native core.'
+              echo 'The packaged app launched, opened its database and started its native core.'
               if [[ -n "$service" ]]; then
                 config="$(networksetup -getwebproxy "$service")"
                 grep -qx 'Enabled: Yes' <<< "$config"
@@ -200,3 +248,29 @@ jobs:
           bash tool/verify_macos_update.sh \
             "$RUNNER_TEMP/sparkle-build/Build/Products/Release/sparkle.app/Contents/MacOS/sparkle" \
             "$VERSION" "release/BfClash-${VERSION%%+*}-macos-arm64.zip"
+
+  publish_stable:
+    needs: [build, verify_launch]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.stable_source != '' && inputs.verification_run == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: macos-stable-release
+    env:
+      VERSION: ${{ inputs.candidate_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release
+      - name: Sign the Stable Sparkle archive and prepare its feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.BFCLASH_MACOS_STABLE_UPDATE_PRIVATE_KEY }}
+        run: bash tool/publish_macos_stable.sh sign
+      - name: Publish macOS packages and the Stable feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STABLE_SOURCE: ${{ inputs.stable_source }}
+        run: bash tool/publish_macos_stable.sh publish
