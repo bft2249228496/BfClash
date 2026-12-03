@@ -107,7 +107,19 @@ jobs:
           app="$install_dir/BfClash Beta.app"
           app_data="$HOME/Library/Application Support/com.bfclash.client.beta"
           app_pid=""
-          trap 'if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi' EXIT
+          service=""
+          cleanup() {
+            if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi
+            if [[ -n "$service" ]]; then
+              sudo networksetup -setwebproxystate "$service" off
+            fi
+          }
+          trap cleanup EXIT
+          if [[ "${{ needs.build.result }}" == success ]]; then
+            service="$(networksetup -listallnetworkservices | sed -n '2p')"
+            test -n "$service"
+            sudo networksetup -setwebproxy "$service" 127.0.0.1 18080
+          fi
           ditto -x -k --sequesterRsrc release/*-macos-arm64.zip "$install_dir"
           codesign --verify --deep --strict "$app"
           defaults write com.bfclash.client.beta flutter.config -string \
@@ -122,6 +134,32 @@ jobs:
                lsof -a -p "$app_pid" -U -Fn | grep 'BfClashSocket_' > /dev/null &&
                test -s "$app_data/database.sqlite"; then
               echo 'The packaged app launched, opened its Beta database and started its native core.'
+              if [[ -n "$service" ]]; then
+                config="$(networksetup -getwebproxy "$service")"
+                grep -qx 'Enabled: Yes' <<< "$config"
+                grep -qx 'Port: 18080' <<< "$config"
+                BfClashAppPID="$app_pid" swift -e '
+                  import AppKit
+                  import Darwin
+
+                  guard let rawPID = ProcessInfo.processInfo.environment["BfClashAppPID"],
+                        let pid = pid_t(rawPID),
+                        let app = NSRunningApplication(processIdentifier: pid),
+                        app.terminate() else { exit(1) }
+                '
+                for attempt in {1..20}; do
+                  if ! kill -0 "$app_pid" 2>/dev/null; then break; fi
+                  sleep 1
+                done
+                if kill -0 "$app_pid" 2>/dev/null; then
+                  tail -n 80 "$RUNNER_TEMP/bfclash-launch.log"
+                  exit 1
+                fi
+                config="$(networksetup -getwebproxy "$service")"
+                grep -qx 'Enabled: Yes' <<< "$config"
+                grep -qx 'Port: 18080' <<< "$config"
+                echo 'The pre-existing macOS web proxy survived BfClash startup and shutdown.'
+              fi
               exit 0
             fi
             sleep 2

@@ -334,6 +334,97 @@ USB 10/100/1000 LAN
       expect(commands[3].args.first, '-setproxybypassdomains');
     });
 
+    test('a fresh stop leaves existing system proxy settings alone', () async {
+      final proxy = MacosProxy(
+        commandRunner: ProxyCommandRunner((_, _, {runInShell = false}) async {
+          fail('a proxy without an owned session must not touch the system');
+        }),
+      );
+
+      expect(await proxy.stop(), isTrue);
+    });
+
+    test('refuses to replace an existing system proxy', () async {
+      final calls = <String>[];
+      final proxy = MacosProxy(
+        commandRunner: ProxyCommandRunner((
+          executable,
+          arguments, {
+          runInShell = false,
+        }) async {
+          calls.add(arguments.first);
+          return ProcessResult(
+            1,
+            0,
+            executable.endsWith('scutil') ? '  HTTPEnable : 1\n' : 'Wi-Fi\n',
+            '',
+          );
+        }),
+      );
+
+      expect(await proxy.start(7890, const []), isFalse);
+      expect(await proxy.stop(), isTrue);
+      expect(calls, ['-listallnetworkservices', '--proxy']);
+    });
+
+    test(
+      'restores its bypass list and leaves a replaced proxy enabled',
+      () async {
+        final commands = <List<String>>[];
+        var bypass = 'local.example';
+        var started = false;
+        var replaced = false;
+        final proxy = MacosProxy(
+          commandRunner: ProxyCommandRunner((
+            executable,
+            arguments, {
+            runInShell = false,
+          }) async {
+            final command = arguments.first;
+            commands.add(arguments);
+            final output = switch (command) {
+              '-listallnetworkservices' => 'Wi-Fi\n',
+              '--proxy' => '',
+              '-getproxybypassdomains' => bypass,
+              '-getautoproxyurl' => 'Enabled: No',
+              '-getwebproxy' when replaced =>
+                'Enabled: Yes\nServer: 127.0.0.1\nPort: 6152',
+              '-getwebproxy' ||
+              '-getsecurewebproxy' ||
+              '-getsocksfirewallproxy' =>
+                started
+                    ? 'Enabled: Yes\nServer: 127.0.0.1\nPort: 7890'
+                    : 'Enabled: No',
+              _ => '',
+            };
+            if (command == '-setproxybypassdomains') bypass = arguments.last;
+            return ProcessResult(1, 0, output, '');
+          }),
+        );
+
+        expect(await proxy.start(7890, ['localhost']), isTrue);
+        started = true;
+        expect(await proxy.stop(), isTrue);
+        expect(bypass, 'local.example');
+
+        started = false;
+        expect(await proxy.start(7890, ['localhost']), isTrue);
+        started = true;
+        replaced = true;
+        commands.clear();
+        expect(await proxy.stop(), isTrue);
+        expect(
+          commands,
+          contains(equals(['-setsecurewebproxystate', 'Wi-Fi', 'off'])),
+        );
+        expect(
+          commands,
+          isNot(contains(equals(['-setwebproxystate', 'Wi-Fi', 'off']))),
+        );
+        expect(bypass, 'localhost');
+      },
+    );
+
     test('reports failure when no active network service is found', () async {
       var callCount = 0;
       final proxy = MacosProxy(
