@@ -10,13 +10,19 @@ on:
         description: Base64 public key for the macOS Beta update feed
         required: true
         type: string
+      verification_run:
+        description: Existing macOS candidate run ID to test without rebuilding
+        required: false
+        type: string
   push:
     branches: ["integration/macos/**"]
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
+    if: inputs.verification_run == ''
     runs-on: macos-26
     env:
       APP_BETA: 'true'
@@ -82,6 +88,7 @@ jobs:
 
   verify_launch:
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || inputs.verification_run != '') }}
     runs-on: macos-26
     timeout-minutes: 5
     steps:
@@ -89,6 +96,8 @@ jobs:
         with:
           name: bfclash-macos-arm64
           path: release
+          run-id: ${{ inputs.verification_run || github.run_id }}
+          github-token: ${{ inputs.verification_run && github.token || '' }}
       - name: Launch the packaged application and verify its native core
         shell: bash
         run: |
@@ -119,3 +128,37 @@ jobs:
           done
           tail -n 80 "$RUNNER_TEMP/bfclash-launch.log"
           exit 1
+
+  verify_update:
+    if: inputs.verification_run != ''
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bfclash-macos-arm64
+          path: release
+          run-id: ${{ inputs.verification_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          repository: sparkle-project/Sparkle
+          ref: ab7d71291238df6e0492143b120c9b696a35f603
+          path: sparkle-source
+          persist-credentials: false
+      - name: Build the matching Sparkle verification client
+        run: |
+          xcodebuild -project sparkle-source/Sparkle.xcodeproj -scheme sparkle-cli \
+            -configuration Release -derivedDataPath "$RUNNER_TEMP/sparkle-build" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO \
+            -quiet build
+      - name: Verify archive rejection and successful update in isolation
+        env:
+          VERSION: ${{ inputs.candidate_version }}
+        run: |
+          test -n "$VERSION"
+          (cd release && shasum -a 256 -c SHA256SUMS.txt)
+          bash tool/verify_macos_update.sh \
+            "$RUNNER_TEMP/sparkle-build/Build/Products/Release/sparkle.app/Contents/MacOS/sparkle" \
+            "$VERSION" "release/BfClash-${VERSION%%+*}-macos-arm64.zip"
