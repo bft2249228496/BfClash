@@ -35,9 +35,9 @@
 - 🎨 **精密遥测双端美学 & 12 套精调主题矩阵**：内置 **Carbon（默认）、Amber、Glacier、Party、Slate、Dracula、Sakura、Sunset、Ocean、Obsidian、Ember、Neon** 共 12 套深浅双模式精密遥测主题，支持任意自定义取色一键切换；全主题统一遥测卡片骨架、专属渐变标题、节点协议简写徽章、4 格延迟信号柱与等宽对齐数值；Android 端支持 **4 套应用图标手动切换** 及 Android 13+ 系统主题图标。
 - 🌐 **原生内置 Tailscale 组网**：直接集成 Tailscale（兼容官方与自建 Headscale），无需额外安装客户端或来回切换系统 VPN，即可与代理分流无缝共存、随时安全直连内网设备。
 - 🧩 **内置本地 Sub-Store 引擎**：开箱自带 Sub-Store 订阅管理能力，在应用内直接完成多订阅聚合、格式转换、节点筛选与自定义脚本加工，全程本地运行、无需依赖第三方在线服务。
-- 🔄 **应用内一键直连更新**：支持 Windows 与 Android 双端应用内自动检测版本、校验完整性并直接下载安装，全程**无需跳转浏览器**即可完成升级。
+- 🔄 **应用内更新**：Windows 和 Android 支持自动检测版本、校验完整性并直接下载安装。macOS 通过 Sparkle 在应用内检查和安装更新。
 - 🗂️ **服务商 / VPS 自定义拖拽排序**：支持按服务商及可识别的独立 VPS 自由拖拽排序，组内节点自动按测速延迟由低到高排列，海量节点管理井井有条。
-- ⚡ **高性能 Mihomo 内核与全端覆盖**：基于 Flutter 3.x 与 Clash.Meta (Mihomo) 内核打造，完美适配 Windows（AMD64）及 Android（ARM64 / ARMv7 / x86_64），支持订阅定时同步、WebDAV 云端备份恢复、分应用代理与精准访问控制。
+- ⚡ **高性能 Mihomo 内核与跨平台支持**：基于 Flutter 3.x 与 Clash.Meta (Mihomo) 内核打造，支持 Windows（AMD64）、macOS（Apple 芯片）和 Android（ARM64 / ARMv7 / x86_64），提供订阅定时同步、WebDAV 云端备份恢复、分应用代理与精准访问控制。
 
 ---
 
@@ -301,9 +301,12 @@
 | 平台 / 架构 | 安装包类型 | 适用设备说明 |
 | :--- | :--- | :--- |
 | **Windows (AMD64)** | `.exe` / `.zip` | Windows 10 / 11 64 位桌面端（支持应用内直接更新） |
+| **macOS (ARM64)** | `.dmg` / `.zip` | 搭载 Apple 芯片的 Mac（macOS 12 或更高版本） |
 | **Android (ARM64)** | `.apk` | 推荐主流绝大多数现代 64 位安卓机型 |
 | **Android (ARMv7)** | `.apk` | 适用于老旧 32 位安卓机型或特定嵌入式设备 |
 | **Android (x86_64)** | `.apk` | 适用于 PC 安卓模拟器、虚拟机或 x86 平板 |
+
+在 Mac 上，打开 `BfClash-<版本>-macos-arm64.dmg`，将 BfClash 拖入「应用程序」文件夹。使用 `.zip` 时，解压后将 `BfClash.app` 移入「应用程序」。
 
 ---
 

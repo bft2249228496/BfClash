@@ -35,9 +35,9 @@
 - 🎨 **Precision Telemetry UI & 12 Curated Themes**: Ships with 12 distinct dark/light theme pairs (**Carbon [Default], Amber, Glacier, Party, Slate, Dracula, Sakura, Sunset, Ocean, Obsidian, Ember, Neon**) plus custom color seeding, featuring unified telemetry cards, theme-matched gradient headers, compact protocol pills, 4-bar latency meters, tabular numeric readouts, and switchable Android app icons (including Android 13+ monochrome themed icon support).
 - 🌐 **Built-in Tailscale Networking**: Native Tailscale integration (compatible with official Tailscale and self-hosted Headscale) lets you reach private LAN/mesh devices alongside proxy routing without installing a separate VPN client or toggling VPN slots.
 - 🧩 **Embedded Local Sub-Store**: Built-in local Sub-Store engine for aggregating subscriptions, converting formats, filtering nodes, and running custom scripts directly inside the app—no external third-party backend required.
-- 🔄 **Seamless In-App Updates**: Built-in update checker with integrity verification and direct download/install on both Windows and Android—upgrade end-to-end without leaving the app or opening a browser.
+- 🔄 **In-App Updates**: Windows and Android automatically check for updates, verify downloads, and install them from the app. On macOS, Sparkle checks for and installs updates from within the app.
 - 🗂️ **Custom Provider & VPS Drag-and-Drop Sorting**: Reorder proxy providers and individual VPS groups via drag-and-drop, with automatic latency-based sorting inside each group for effortless navigation across large node lists.
-- ⚡ **High-Performance Mihomo Core & Cross-Platform Coverage**: Built with Flutter 3.x and Clash.Meta (Mihomo) for Windows (AMD64) and Android (ARM64 / ARMv7 / x86_64), complete with scheduled subscription sync, WebDAV cloud backup, per-app proxy routing, and fine-grained access control.
+- ⚡ **High-Performance Mihomo Core & Cross-Platform Support**: Built with Flutter 3.x and Clash.Meta (Mihomo) for Windows (AMD64), macOS (Apple silicon), and Android (ARM64 / ARMv7 / x86_64), with scheduled subscription sync, WebDAV cloud backup, per-app proxy routing, and fine-grained access control.
 
 ---
 
@@ -302,9 +302,12 @@ Grab the latest prebuilt installers from [GitHub Releases](https://github.com/bf
 | Platform / Arch | Package | Recommended For |
 | :--- | :--- | :--- |
 | **Windows (AMD64)** | `.exe` / `.zip` | Windows 10 / 11 64-bit desktop |
+| **macOS (ARM64)** | `.dmg` / `.zip` | Apple silicon Macs running macOS 12 or later |
 | **Android (ARM64)** | `.apk` | Most modern 64-bit Android phones and tablets |
 | **Android (ARMv7)** | `.apk` | Legacy 32-bit Android devices |
 | **Android (x86_64)** | `.apk` | PC Android emulators, VMs, or x86 tablets |
+
+On a Mac, open `BfClash-<version>-macos-arm64.dmg` and drag BfClash into Applications. If you download the `.zip`, extract it and move `BfClash.app` into Applications.
 
 ---
 
