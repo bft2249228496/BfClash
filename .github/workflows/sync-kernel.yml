@@ -34,6 +34,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.26.4'
+          cache-dependency-path: core/go.sum
 
       - name: Check Upstream Kernel Update
         id: check_update
@@ -45,6 +46,13 @@ jobs:
           if [ "$OLD_COMMIT" = "$NEW_COMMIT" ]; then
             echo "has_update=false" >> $GITHUB_OUTPUT
             echo "Kernel is already up to date ($NEW_COMMIT)."
+          elif git -C core/Clash.Meta merge-base --is-ancestor "$NEW_COMMIT" "$OLD_COMMIT"; then
+            git -C core/Clash.Meta checkout --detach "$OLD_COMMIT"
+            echo "has_update=false" >> $GITHUB_OUTPUT
+            echo "The tracked branch is behind the pinned kernel; keeping $OLD_COMMIT."
+          elif ! git -C core/Clash.Meta merge-base --is-ancestor "$OLD_COMMIT" "$NEW_COMMIT"; then
+            echo "::error::The tracked branch diverged from the pinned kernel ($OLD_COMMIT -> $NEW_COMMIT). Merge and verify the two histories before syncing."
+            exit 1
           else
             echo "has_update=true" >> $GITHUB_OUTPUT
             SHORT_COMMIT=$(git -C core/Clash.Meta rev-parse --short HEAD)
