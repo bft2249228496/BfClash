@@ -6,6 +6,8 @@ import 'package:bfclash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ip_address_text.dart';
+
 class HideNetworkDetectionIpNotifier extends Notifier<bool> {
   @override
   bool build() {
@@ -164,8 +166,9 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                                       : '***.***.***.***')
                                 : ipInfo.ip;
                             if (accent.enabled) {
-                              return TooltipText(
-                                text: GradientText(
+                              return IpAddressText(
+                                address: displayIp,
+                                child: GradientText(
                                   displayIp,
                                   style: context.textTheme.bodyMedium
                                       ?.copyWith(fontWeight: FontWeight.bold)
@@ -174,12 +177,12 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                                     colors: accent.aurora!,
                                   ),
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               );
                             }
-                            return TooltipText(
-                              text: Text(
+                            return IpAddressText(
+                              address: displayIp,
+                              child: Text(
                                 displayIp,
                                 style:
                                     (accent.isTelemetry
@@ -199,7 +202,6 @@ class _NetworkDetectionState extends ConsumerState<NetworkDetection> {
                                                   ?.toLight)
                                         ?.adjustSize(1),
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             );
                           },

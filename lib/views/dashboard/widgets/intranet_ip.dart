@@ -5,6 +5,8 @@ import 'package:bfclash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ip_address_text.dart';
+
 class IntranetIP extends StatelessWidget {
   const IntranetIP({super.key, this.height});
 
@@ -40,8 +42,9 @@ class IntranetIP extends StatelessWidget {
                                     ? localIp
                                     : appLocalizations.noNetwork;
                                 if (accent.enabled) {
-                                  return TooltipText(
-                                    text: GradientText(
+                                  return IpAddressText(
+                                    address: ipString,
+                                    child: GradientText(
                                       ipString,
                                       style: context.textTheme.bodyMedium
                                           ?.copyWith(
@@ -52,12 +55,12 @@ class IntranetIP extends StatelessWidget {
                                         colors: accent.accent!,
                                       ),
                                       maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   );
                                 }
-                                return TooltipText(
-                                  text: Text(
+                                return IpAddressText(
+                                  address: ipString,
+                                  child: Text(
                                     ipString,
                                     style:
                                         (accent.isTelemetry
@@ -78,7 +81,6 @@ class IntranetIP extends StatelessWidget {
                                                       ?.toLight)
                                             ?.adjustSize(1),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 );
                               },

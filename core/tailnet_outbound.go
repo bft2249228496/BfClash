@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
@@ -168,12 +170,22 @@ func installAppTailnet(cfg *config.Config) func() {
 	if candidate := cfg.Proxies[name]; candidate != nil && candidate.Type() == C.Tailscale {
 		if previous == nil {
 			transport := dialer.NewDialer()
+			dialContext := transport.DialContext
+			var androidTransport *tailnetAndroidTransport
+			if runtime.GOOS == "android" {
+				androidTransport = &tailnetAndroidTransport{
+					dial: dialContext, now: time.Now,
+					resolved: make(map[string][]netip.Addr),
+					retryAt:  make(map[netip.Addr]time.Time),
+				}
+				dialContext = androidTransport.dialContext
+			}
 			previous = newAppTailnetOutbound(name, &tsnet.Server{
 				Dir:      C.Path.Resolve("bfclash-tailscale"),
 				Hostname: "BfClash",
 				SystemDialer: func(ctx context.Context, network, address string) (net.Conn, error) {
 					log.Debugln("[Tailscale] SystemDialer: dial %s %s", network, address)
-					conn, err := transport.DialContext(ctx, network, address)
+					conn, err := dialContext(ctx, network, address)
 					if err != nil {
 						log.Warnln("[Tailscale] SystemDialer: dial %s %s failed: %v", network, address, err)
 					}
@@ -181,6 +193,9 @@ func installAppTailnet(cfg *config.Config) func() {
 				},
 				LookupHook: func(ctx context.Context, host string) ([]netip.Addr, error) {
 					ips, err := resolver.LookupIPWithResolver(ctx, host, resolver.ProxyServerHostResolver)
+					if err == nil && androidTransport != nil {
+						androidTransport.observeLookup(host, ips)
+					}
 					log.Debugln("[Tailscale] LookupHook: %s -> %v (err: %v)", host, ips, err)
 					return ips, err
 				},

@@ -1341,6 +1341,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailnetAuthPending": MessageLookupByLibrary.simpleMessage(
       "Waiting for sign-in link",
     ),
+    "tailnetBrowserPrompt": MessageLookupByLibrary.simpleMessage(
+      "If Android asks to open your browser, allow it to continue signing in.",
+    ),
     "tailnetDesc": MessageLookupByLibrary.simpleMessage(
       "Connect to your private network and view devices",
     ),

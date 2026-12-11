@@ -701,6 +701,7 @@
   "tailnetStatus": "连接状态",
   "tailnetLogin": "登录",
   "tailnetOpenLogin": "打开登录页面",
+  "tailnetBrowserPrompt": "如果系统弹出「启动应用」确认，请允许打开浏览器，再继续授权。",
   "tailnetRefresh": "刷新状态",
   "tailnetDevices": "设备",
   "tailnetNoDevices": "没有可用设备",

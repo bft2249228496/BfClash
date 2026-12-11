@@ -29,18 +29,20 @@ void main(List<String> args) async {
     }
     await FlutterRustBridgeNativeAssetsBuilder(
       cratePath: 'rust',
-      extraCargoEnvironmentVariables: _bindgenEnvironment(input),
+      extraCargoEnvironmentVariables: _cargoEnvironment(input),
     ).run(input: input, output: output);
   });
 }
 
-// rquickjs runs bindgen on Android, which must load the NDK's libclang; Linux
-// NDKs before r26 keep it under lib64, later ones and every macOS NDK under lib.
-Map<String, String> _bindgenEnvironment(BuildInput input) {
-  if (!input.config.buildCodeAssets ||
-      input.config.code.targetOS != OS.android) {
+Map<String, String> _cargoEnvironment(BuildInput input) {
+  if (!input.config.buildCodeAssets) return const {};
+  final target = input.config.code.targetOS;
+  // Rust stripping can leave the dylib string table misaligned on macOS 27.
+  if (target == OS.macOS) return const {'CARGO_PROFILE_RELEASE_STRIP': 'none'};
+  if (target != OS.android) {
     return const {};
   }
+  // rquickjs bindgen needs libclang; older Linux NDKs put it under lib64.
   final compiler = input.config.code.cCompiler?.compiler;
   if (compiler == null) {
     return const {};

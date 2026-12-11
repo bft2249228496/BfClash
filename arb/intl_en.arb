@@ -701,6 +701,7 @@
   "tailnetStatus": "Connection status",
   "tailnetLogin": "Sign in",
   "tailnetOpenLogin": "Open sign-in page",
+  "tailnetBrowserPrompt": "If Android asks to open your browser, allow it to continue signing in.",
   "tailnetRefresh": "Refresh status",
   "tailnetDevices": "Devices",
   "tailnetNoDevices": "No devices available",

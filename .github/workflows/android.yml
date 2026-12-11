@@ -127,13 +127,6 @@ jobs:
         env: {ANDROID_NDK_HOME: '${{ steps.ndk.outputs.ndk-path }}'}
         run: |
           set +e
-          mkdir -p android/app/keystore
-          git show 8303c19:client/android/app/keystore/release.keystore > android/app/keystore/release.keystore
-          git show 8303c19:client/android/app/build.gradle.kts > /tmp/bfclash-legacy-signing.gradle.kts
-          export BFCLASH_STORE_PASSWORD=$(grep -m1 storePassword /tmp/bfclash-legacy-signing.gradle.kts | cut -d= -f2- | xargs)
-          export BFCLASH_KEY_ALIAS=$(grep -m1 keyAlias /tmp/bfclash-legacy-signing.gradle.kts | cut -d= -f2- | xargs)
-          export BFCLASH_KEY_PASSWORD=$(grep -m1 keyPassword /tmp/bfclash-legacy-signing.gradle.kts | cut -d= -f2- | xargs)
-          test -n "$BFCLASH_STORE_PASSWORD" -a -n "$BFCLASH_KEY_ALIAS" -a -n "$BFCLASH_KEY_PASSWORD"
           build_env=stable
           version_name=$(yq -r '.version' pubspec.yaml)
           case "$version_name" in
@@ -154,7 +147,22 @@ jobs:
           mkdir -p release
           find dist -type f -name '*.apk' -exec cp {} release/ \;
           test -n "$(find release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+      - name: Sign APKs with the current Android release key
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          BFCLASH_ANDROID_KEYSTORE_BASE64: ${{ secrets.BFCLASH_ANDROID_KEYSTORE_BASE64 }}
+          BFCLASH_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.BFCLASH_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$BFCLASH_ANDROID_KEYSTORE_BASE64"
+          umask 077
+          export BFCLASH_ANDROID_KEYSTORE="$(mktemp)"
+          trap 'rm -f "$BFCLASH_ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$BFCLASH_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$BFCLASH_ANDROID_KEYSTORE"
+          bash tool/sign_android_release.sh release/*.apk
       - name: Verify signed packages
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -181,7 +189,7 @@ jobs:
             apk="${apks[0]}"
             "$signer" verify --print-certs "$apk" > "package-checks/$abi-signature.txt" 2>&1
             cert=$(awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print tolower($2); exit}' "package-checks/$abi-signature.txt" | tr -d '[:space:]')
-            test "$cert" = 89fe6df0d3e4c4017d9fd0cf55d7fc4cc2a6723d28e764648aec1ae0106f9d31
+            test "$cert" = "$(cat android/app/signing/release-cert.sha256)"
             "$aapt" dump badging "$apk" > "package-checks/$abi-badging.txt"
             grep -F "name='$package_id'" "package-checks/$abi-badging.txt"
             grep -F "versionCode='$code'" "package-checks/$abi-badging.txt"
@@ -190,6 +198,7 @@ jobs:
           done
           (cd release && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with: {name: bfclash-android, path: 'release/*'}
       - uses: actions/upload-artifact@v4
         if: always()

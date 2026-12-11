@@ -962,6 +962,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "无法应用 Tailscale 设置，请检查当前配置。",
     ),
     "tailnetAuthPending": MessageLookupByLibrary.simpleMessage("正在等待登录链接"),
+    "tailnetBrowserPrompt": MessageLookupByLibrary.simpleMessage(
+      "如果系统弹出「启动应用」确认，请允许打开浏览器，再继续授权。",
+    ),
     "tailnetDesc": MessageLookupByLibrary.simpleMessage("连接私有网络并查看设备"),
     "tailnetDevices": MessageLookupByLibrary.simpleMessage("设备"),
     "tailnetDisabled": MessageLookupByLibrary.simpleMessage(

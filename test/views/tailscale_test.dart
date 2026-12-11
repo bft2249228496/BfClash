@@ -16,6 +16,8 @@ import '../helpers/test_app.dart';
 class _TailnetCore extends CoreHandlerInterface {
   bool failStatus = false;
   bool signedOut = false;
+  bool failLogout = false;
+  String? authUrl;
   int calls = 0;
   bool failAdbStop = false;
 
@@ -47,14 +49,20 @@ class _TailnetCore extends CoreHandlerInterface {
     if (method == CoreMethod.stopTailscaleADB) return (!failAdbStop) as T;
     if (method == CoreMethod.logoutTailscale) {
       signedOut = true;
-      return true as T;
+      return (!failLogout) as T;
     }
     if (method == CoreMethod.getTailscaleStatus) {
       calls++;
       if (failStatus) {
         throw const CoreMethodException(code: 'failed', message: 'failed');
       }
-      if (signedOut) return <String, dynamic>{'state': 'NeedsLogin'} as T;
+      if (signedOut) {
+        return {
+              'state': failLogout ? 'Stopped' : 'NeedsLogin',
+              'authUrl': ?authUrl,
+            }
+            as T;
+      }
       return {
             'state': 'Running',
             'ips': ['100.64.0.1'],
@@ -317,6 +325,41 @@ void main() {
     expect(fake.calls, 0);
   });
 
+  testWidgets('Android shows the browser confirmation tip with an auth link', (
+    tester,
+  ) async {
+    final fake = _TailnetCore()..signedOut = true;
+    final container = ProviderContainer(
+      overrides: [
+        appSettingProvider.overrideWithBuild(
+          (_, _) => const AppSettingProps(tailscaleEnabled: true),
+        ),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(fake)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('en'),
+          child: TailscaleView(androidForTesting: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tip = find.text(
+      'If Android asks to open your browser, allow it to continue signing in.',
+    );
+    expect(tip, findsNothing);
+    fake.authUrl = 'https://login.tailscale.com/example';
+    await tester.tap(find.text('Refresh status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open sign-in page'), findsOneWidget);
+    expect(tip, findsOneWidget);
+  });
+
   testWidgets('signing out refreshes the backend status', (tester) async {
     final fake = _TailnetCore();
     final container = ProviderContainer(
@@ -346,6 +389,41 @@ void main() {
     expect(fake.calls, 2);
     expect(find.text('Sign-in required'), findsOneWidget);
     expect(find.text('renamed-nas'), findsNothing);
+  });
+
+  testWidgets('unconfirmed sign-out refreshes the disconnected state', (
+    tester,
+  ) async {
+    final fake = _TailnetCore()..failLogout = true;
+    final container = ProviderContainer(
+      overrides: [
+        appSettingProvider.overrideWithBuild(
+          (_, _) => const AppSettingProps(tailscaleEnabled: true),
+        ),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(fake)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(locale: Locale('en'), child: TailscaleView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Connected'), findsOneWidget);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(fake.calls, 2);
+    expect(find.text('Connected'), findsNothing);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(
+      find.text('Unable to contact Tailscale. Check the core and try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('failed refresh clears stale connected state', (tester) async {

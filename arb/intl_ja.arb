@@ -701,6 +701,7 @@
   "tailnetStatus": "接続状態",
   "tailnetLogin": "ログイン",
   "tailnetOpenLogin": "ログインページを開く",
+  "tailnetBrowserPrompt": "Android にブラウザの起動確認が表示されたら、許可してログインを続けてください。",
   "tailnetRefresh": "状態を更新",
   "tailnetDevices": "デバイス",
   "tailnetNoDevices": "利用可能なデバイスはありません",

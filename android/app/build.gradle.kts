@@ -15,15 +15,6 @@ val localProperties = Properties().apply {
     }
 }
 
-val releaseStoreFile = file("keystore/release.keystore")
-val releaseStorePassword = System.getenv("BFCLASH_STORE_PASSWORD")
-val releaseKeyAlias = System.getenv("BFCLASH_KEY_ALIAS")
-val releaseKeyPassword = System.getenv("BFCLASH_KEY_PASSWORD")
-val hasReleaseSigning = releaseStoreFile.exists() &&
-    releaseStorePassword != null &&
-    releaseKeyAlias != null &&
-    releaseKeyPassword != null
-
 android {
     namespace = "com.bfclash.client"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -54,21 +45,10 @@ android {
     defaultConfig {
         applicationId = appPackageId
         resValue("string", "app_name", appDisplayName)
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(28, flutter.minSdkVersion)
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-    }
-
-    signingConfigs {
-        if (hasReleaseSigning) {
-            create("release") {
-                storeFile = releaseStoreFile
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
-        }
     }
 
     packaging {
@@ -80,13 +60,11 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
 
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -701,6 +701,7 @@
   "tailnetStatus": "Состояние подключения",
   "tailnetLogin": "Войти",
   "tailnetOpenLogin": "Открыть страницу входа",
+  "tailnetBrowserPrompt": "Если Android запросит разрешение на запуск браузера, подтвердите его, чтобы продолжить вход.",
   "tailnetRefresh": "Обновить состояние",
   "tailnetDevices": "Устройства",
   "tailnetNoDevices": "Нет доступных устройств",

@@ -5865,6 +5865,16 @@ class AppLocalizations {
     );
   }
 
+  /// `If Android asks to open your browser, allow it to continue signing in.`
+  String get tailnetBrowserPrompt {
+    return Intl.message(
+      'If Android asks to open your browser, allow it to continue signing in.',
+      name: 'tailnetBrowserPrompt',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Refresh status`
   String get tailnetRefresh {
     return Intl.message(

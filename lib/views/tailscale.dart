@@ -410,23 +410,29 @@ class _TailscaleViewState extends ConsumerState<TailscaleView> {
       _busy = true;
       _error = null;
     });
+    var logoutConfirmed = false;
     try {
-      if (!await ref
-          .read(coreHandlerProvider)
-          .logoutTailscale(bfclashTailscaleOutboundName)) {
-        throw StateError('logout failed');
-      }
-      if (!mounted) return;
-      _status = null;
+      logoutConfirmed = await _core.logoutTailscale(
+        bfclashTailscaleOutboundName,
+      );
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = context.appLocalizations.tailnetRequestFailed);
-      }
-      return;
+      // The backend may have disconnected before its logout request failed.
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _status = null;
+          _busy = false;
+        });
+      }
     }
-    if (mounted) await _refresh();
+    if (!mounted) return;
+    await _refresh();
+    if (mounted &&
+        !logoutConfirmed &&
+        _status?['state'] != 'NeedsLogin' &&
+        _status?['state'] != 'NeedsMachineAuth') {
+      setState(() => _error = labels.tailnetRequestFailed);
+    }
   }
 
   Future<void> _openADB(String peer, String hostname) async {
@@ -581,6 +587,11 @@ class _TailscaleViewState extends ConsumerState<TailscaleView> {
                   ),
               ],
             ),
+            if (_isAndroid && authUrl.isNotEmpty && state != 'Running')
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Text(labels.tailnetBrowserPrompt),
+              ),
             if (_isAndroid)
               ListTile(
                 title: Text(labels.tailnetAdb),
