@@ -385,7 +385,7 @@ func handleTestDelay(params *TestDelayParams) *Delay {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 
-	delay, status, err := adapter.ProbeURL(ctx, proxy, probeURL)
+	delay, status, err := probeProxyURL(ctx, proxy, probeURL)
 	if err != nil {
 		delayData.Failure = delayFailureReason(err)
 		delayData.Diagnostic = fmt.Sprintf("[DelayTest] node=%x protocol=%s stage=probe reason=%s errorType=%T", proxyID[:8], proxy.Type(), delayData.Failure, err)
